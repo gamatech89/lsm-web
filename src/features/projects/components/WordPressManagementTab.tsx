@@ -47,6 +47,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
+import { getBlobApiErrorMessage } from '@/lib/apiError';
 import { queryKeys } from '@/lib/queryKeys';
 
 const { Title, Text, Paragraph } = Typography;
@@ -282,7 +283,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       message.success('Plugin downloaded successfully');
     } catch (error) {
       console.error('Download error:', error);
-      message.error('Failed to download plugin');
+      message.error(await getBlobApiErrorMessage(error, 'Failed to download plugin'));
     } finally {
       setDownloadingPlugin(false);
     }

@@ -30,3 +30,18 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
 
   return fallback;
 }
+
+/**
+ * Same as getApiErrorMessage, for requests made with responseType: 'blob'.
+ * Axios hands the error body over as a Blob too, so it has to be read first.
+ */
+export async function getBlobApiErrorMessage(error: unknown, fallback: string): Promise<string> {
+  const data = (error as { response?: { data?: unknown } } | null)?.response?.data;
+  if (!(data instanceof Blob)) return getApiErrorMessage(error, fallback);
+
+  try {
+    return getApiErrorMessage({ response: { data: JSON.parse(await data.text()) } }, fallback);
+  } catch {
+    return fallback; // Body wasn't JSON, e.g. a proxy's HTML error page
+  }
+}
