@@ -30,6 +30,7 @@ import {
 import { useThemeStore } from '@/stores/theme';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, apiClient } from '@/lib/api';
+import { getBlobApiErrorMessage } from '@/lib/apiError';
 import { queryKeys } from '@/lib/queryKeys';
 
 const { Text, Title } = Typography;
@@ -163,8 +164,8 @@ export default function SettingsSection({ project }: SettingsSectionProps) {
       link.remove();
       window.URL.revokeObjectURL(url);
       message.success('Plugin downloaded!');
-    } catch {
-      message.error('Failed to download plugin');
+    } catch (error) {
+      message.error(await getBlobApiErrorMessage(error, 'Failed to download plugin'));
     } finally {
       setDownloadingPlugin(false);
     }

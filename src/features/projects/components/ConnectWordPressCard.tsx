@@ -23,6 +23,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
+import { getBlobApiErrorMessage } from '@/lib/apiError';
 import { queryKeys } from '@/lib/queryKeys';
 import { useThemeStore } from '@/stores/theme';
 
@@ -85,7 +86,7 @@ export function ConnectWordPressCard({ project, compact = false }: ConnectWordPr
       message.success('Plugin downloaded! Install it on your WordPress site.');
     } catch (error) {
       console.error('Download error:', error);
-      message.error('Failed to download plugin');
+      message.error(await getBlobApiErrorMessage(error, 'Failed to download plugin'));
     } finally {
       setDownloadingPlugin(false);
     }
