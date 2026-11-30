@@ -6,6 +6,13 @@
 
 import type { AxiosInstance } from 'axios';
 
+/**
+ * Updates and the media scan wait up to 120 s for the plugin on the API side. The browser
+ * waits a little longer, so it shows the API's real answer instead of giving up first
+ * (and inviting a second click while the first update is still running).
+ */
+const LONG_ACTION_TIMEOUT = 130000;
+
 export interface LsmStatus {
   configured: boolean;
   connected?: boolean;
@@ -272,13 +279,13 @@ export function createLsmApi(client: AxiosInstance) {
      * Update a specific plugin (longer timeout for download + install)
      */
     updatePlugin: (projectId: number, slug: string) =>
-      client.post<any>(`${basePath(projectId)}/update-plugin`, { slug }, { timeout: 120000 }),
+      client.post<any>(`${basePath(projectId)}/update-plugin`, { slug }, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Update all plugins (longer timeout for download + install)
      */
     updateAllPlugins: (projectId: number) =>
-      client.post<any>(`${basePath(projectId)}/update-all-plugins`, {}, { timeout: 120000 }),
+      client.post<any>(`${basePath(projectId)}/update-all-plugins`, {}, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Activate a plugin
@@ -302,7 +309,7 @@ export function createLsmApi(client: AxiosInstance) {
      * Update WordPress core
      */
     updateCore: (projectId: number) =>
-      client.post<any>(`${basePath(projectId)}/update-core`),
+      client.post<any>(`${basePath(projectId)}/update-core`, {}, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Get recovery status
@@ -350,7 +357,7 @@ export function createLsmApi(client: AxiosInstance) {
      * Update a specific theme (longer timeout for download + install)
      */
     updateTheme: (projectId: number, slug: string) =>
-      client.post<any>(`${basePath(projectId)}/update-theme`, { slug }, { timeout: 120000 }),
+      client.post<any>(`${basePath(projectId)}/update-theme`, { slug }, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Execute full emergency recovery
@@ -664,7 +671,7 @@ export function createLsmApi(client: AxiosInstance) {
     // =========================================================================
 
     getUnusedMedia: (projectId: number) =>
-      client.get(`${basePath(projectId)}/unused-media`),
+      client.get(`${basePath(projectId)}/unused-media`, { timeout: LONG_ACTION_TIMEOUT }),
 
     deleteMedia: (projectId: number, ids: number[]) =>
       client.post(`${basePath(projectId)}/delete-media`, { ids }),

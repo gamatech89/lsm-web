@@ -410,8 +410,15 @@ export function OverviewSection({
                 />
               </Col>
               <Col xs={12} sm={6}>
-                <Statistic 
-                  title="Active Plugins" 
+                <Statistic
+                  title="LSM Plugin"
+                  value={project.lsm_plugin_version || 'Unknown'}
+                  valueStyle={{ fontSize: 18 }}
+                />
+              </Col>
+              <Col xs={12} sm={6}>
+                <Statistic
+                  title="Active Plugins"
                   value={(project as any).active_plugins || 0}
                   valueStyle={{ fontSize: 18 }}
                 />
