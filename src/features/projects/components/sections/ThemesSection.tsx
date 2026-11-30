@@ -39,6 +39,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useThemeStore } from '@/stores/theme';
 import { queryKeys } from '@/lib/queryKeys';
+import { useCheckedUpdate } from '@/features/projects/hooks/useCheckedUpdate';
+import UpdateCheckCard from '@/features/projects/components/UpdateCheckCard';
 
 const { Title, Text } = Typography;
 
@@ -97,9 +99,16 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
     onError: () => message.error('Failed to activate theme'),
   });
 
-  // Update theme mutation
+  // Site check around every update (MS1)
+  const checked = useCheckedUpdate(project.id);
+
+  // Update theme mutation, with the site check before and after
   const updateThemeMutation = useMutation({
-    mutationFn: (slug: string) => api.lsm.updateTheme(project.id, slug),
+    mutationFn: async (slug: string) => {
+      const { result, error } = await checked.run('theme', slug, (checkId) => api.lsm.updateTheme(project.id, slug, checkId));
+      if (error) throw error;
+      return result;
+    },
     onSuccess: () => {
       message.success('Theme updated successfully');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
@@ -233,10 +242,22 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Title level={5} style={{ margin: 0 }}>Theme Management</Title>
-        <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
-          Refresh
-        </Button>
+        <Space>
+          {checked.phaseText && <Text type="secondary">{checked.phaseText}</Text>}
+          <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
+            Refresh
+          </Button>
+        </Space>
       </div>
+      {checked.lastCheck && (
+        <UpdateCheckCard
+          check={checked.lastCheck}
+          projectId={project.id}
+          projectUrl={project.url}
+          onCheckAgain={checked.checkAgain}
+          checking={checked.phase === 'after'}
+        />
+      )}
 
       {/* Update Alert */}
       {updateCount > 0 && (

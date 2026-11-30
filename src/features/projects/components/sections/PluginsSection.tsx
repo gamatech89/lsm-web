@@ -41,6 +41,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useThemeStore } from '@/stores/theme';
 import { queryKeys } from '@/lib/queryKeys';
+import { useCheckedUpdate } from '@/features/projects/hooks/useCheckedUpdate';
+import UpdateCheckCard from '@/features/projects/components/UpdateCheckCard';
 
 const { Text, Title } = Typography;
 
@@ -171,10 +173,16 @@ export default function PluginsSection({ project }: PluginsSectionProps) {
     );
   }, [plugins, searchTerm]);
 
-  // Update plugin mutation - REAL API
+  // Site check around every update (MS1)
+  const checked = useCheckedUpdate(project.id);
+
+  // Update plugin mutation - REAL API, with the site check before and after
   const updatePluginMutation = useMutation({
     mutationFn: async (pluginSlug: string) => {
-      return api.lsm.updatePlugin(project.id, pluginSlug).then(r => r.data);
+      const { result, error } = await checked.run('plugin', pluginSlug, (checkId) =>
+        api.lsm.updatePlugin(project.id, pluginSlug, checkId).then(r => r.data));
+      if (error) throw error;
+      return result;
     },
     onSuccess: () => {
       message.success('Plugin updated successfully');
@@ -224,7 +232,10 @@ export default function PluginsSection({ project }: PluginsSectionProps) {
   // Update ALL plugins mutation - REAL API
   const updateAllPluginsMutation = useMutation({
     mutationFn: async () => {
-      return api.lsm.updateAllPlugins(project.id).then(r => r.data);
+      const { result, error } = await checked.run('plugins_all', null, (checkId) =>
+        api.lsm.updateAllPlugins(project.id, checkId).then(r => r.data));
+      if (error) throw error;
+      return result;
     },
     onSuccess: (data: any) => {
       const result = data?.data || data;
@@ -444,12 +455,23 @@ export default function PluginsSection({ project }: PluginsSectionProps) {
         </div>
       </div>
 
+      {checked.lastCheck && (
+        <UpdateCheckCard
+          check={checked.lastCheck}
+          projectId={project.id}
+          projectUrl={project.url}
+          onCheckAgain={checked.checkAgain}
+          checking={checked.phase === 'after'}
+        />
+      )}
+
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Space align="center">
           <Title level={5} style={{ margin: 0 }}>Installed plugins</Title>
         </Space>
         <Space>
+          {checked.phaseText && <Text type="secondary">{checked.phaseText}</Text>}
           {updatesCount > 0 && (
             <Button
               type="primary"
