@@ -100,7 +100,7 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
   });
 
   // Site check around every update (MS1)
-  const checked = useCheckedUpdate(project.id);
+  const checked = useCheckedUpdate(project.id, ['theme']);
 
   // Update theme mutation, with the site check before and after
   const updateThemeMutation = useMutation({

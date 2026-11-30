@@ -77,6 +77,7 @@ function getNotificationIcon(notification: any) {
     const type = notification.data?.type || '';
     switch (type) {
         case 'site_down':
+        case 'update_check_broken':
         case 'backup_failed':
             return <CloseCircleOutlined style={{ color: '#ef4444', fontSize: 20 }} />;
         case 'malware_detected':
@@ -142,7 +143,9 @@ export default function NotificationsPage() {
             markReadMutation.mutate(notification.id);
         }
         const { data } = notification;
-        if (data?.project_id) {
+        if (typeof data?.url === 'string' && data.url.startsWith('/') && !data.url.startsWith('//')) {
+            navigate(data.url); // a section inside the app, e.g. the Plugins tab of a project
+        } else if (data?.project_id) {
             navigate(`/projects/${data.project_id}`);
         } else if (data?.url) {
             navigate(data.url);

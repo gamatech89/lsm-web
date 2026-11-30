@@ -45,7 +45,11 @@ export function byWho(check: Pick<UpdateCheck, 'trigger' | 'user'>): string {
 }
 
 function headline(check: UpdateCheck): string {
-  if (check.status === 'running') return check.waiting ? 'Waiting for the update to finish…' : 'Checking the site…';
+  if (check.status === 'running') {
+    if (check.waiting) return 'Waiting for the update to finish…';
+    // Seen by others while someone's update runs: the plugin hasn't answered yet.
+    return check.update_result == null ? 'Update in progress…' : 'Checking the site…';
+  }
   if (check.status === 'ok') return 'OK: the site works as before the update';
   if (check.status === 'warning') return 'Have a look: something changed since the update';
   if (check.status === 'broken') return 'Broken: the site has a problem since the update';
@@ -174,7 +178,7 @@ export default function UpdateCheckCard({ check, projectId, projectUrl, onCheckA
               Open site
             </Button>
           )}
-          {onCheckAgain && (
+          {onCheckAgain && check.status !== 'running' && (
             <Button size="small" icon={<ReloadOutlined />} loading={checking} onClick={() => onCheckAgain(check.id)}>
               Check again
             </Button>

@@ -174,7 +174,7 @@ export default function PluginsSection({ project }: PluginsSectionProps) {
   }, [plugins, searchTerm]);
 
   // Site check around every update (MS1)
-  const checked = useCheckedUpdate(project.id);
+  const checked = useCheckedUpdate(project.id, ['plugins_all', 'plugin']);
 
   // Update plugin mutation - REAL API, with the site check before and after
   const updatePluginMutation = useMutation({

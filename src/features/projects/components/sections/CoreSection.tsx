@@ -70,7 +70,7 @@ export default function CoreSection({ project }: CoreSectionProps) {
   });
 
   // Site check around every update (MS1)
-  const checked = useCheckedUpdate(project.id);
+  const checked = useCheckedUpdate(project.id, ['core']);
 
   // Update core mutation, with the site check before and after
   const updateCoreMutation = useMutation({
