@@ -32,6 +32,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, apiClient } from '@/lib/api';
 import { getBlobApiErrorMessage } from '@/lib/apiError';
 import { queryKeys } from '@/lib/queryKeys';
+import CheckPagesCard from '@/features/projects/components/CheckPagesCard';
 
 const { Text, Title } = Typography;
 
@@ -429,7 +430,8 @@ export default function SettingsSection({ project }: SettingsSectionProps) {
         </Space>
       </Card>
 
-
+      {/* ═══ SITE CHECK AFTER UPDATES (MS1) ═══ */}
+      <CheckPagesCard project={project} style={cardStyle} />
     </div>
   );
 }
