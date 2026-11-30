@@ -86,6 +86,8 @@ export interface Project {
   ssl_expires_at: string | null;
   wp_version: string | null;
   php_version: string | null;
+  /** Version of our Landeseiten Maintenance plugin on the site, from its last health check. */
+  lsm_plugin_version?: string | null;
   outdated_plugins_count: number | null;
   last_health_details: Record<string, unknown> | null;
   /** Whether a health check secret (WP plugin API key) is configured. The secret itself is never returned by the API. */
