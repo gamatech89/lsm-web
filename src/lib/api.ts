@@ -30,6 +30,7 @@ import { createLsmApi } from './lsm-api';
 import { createSupportTicketsApi } from './support-tickets-api';
 import { createBackupsApi } from './backups-api';
 import { createPhpErrorsApi } from './php-errors-api';
+import { createUpdateChecksApi } from './update-checks-api';
 import { createLibraryResourcesApi } from './library-resources-api';
 import { createEphemeralSecretsApi } from './ephemeral-secrets-api';
 import { createIntegrationTokensApi } from './integration-tokens-api';
@@ -70,6 +71,7 @@ export const api = {
   supportTickets: createSupportTicketsApi(client),
   backups: createBackupsApi(client),
   phpErrors: createPhpErrorsApi(client),
+  updateChecks: createUpdateChecksApi(client),
   libraryResources: createLibraryResourcesApi(client),
   siteReviews: createSiteReviewsApi(client),
   ephemeralSecrets: createEphemeralSecretsApi(client),

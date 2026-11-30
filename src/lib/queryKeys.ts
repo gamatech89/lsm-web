@@ -25,6 +25,7 @@ export const queryKeys = {
     active: (userId?: Id) => ['projects', 'active', userId == null ? null : n(userId)] as const,
 
     detail: (id: Id) => ['projects', n(id)] as const,
+    updateChecks: (id: Id) => ['projects', n(id), 'update-checks'] as const,
 
     // WordPress / LSM plugin surfaces
     health: (id: Id) => ['projects', n(id), 'health'] as const,

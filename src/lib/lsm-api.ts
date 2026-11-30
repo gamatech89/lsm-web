@@ -278,14 +278,14 @@ export function createLsmApi(client: AxiosInstance) {
     /**
      * Update a specific plugin (longer timeout for download + install)
      */
-    updatePlugin: (projectId: number, slug: string) =>
-      client.post<any>(`${basePath(projectId)}/update-plugin`, { slug }, { timeout: LONG_ACTION_TIMEOUT }),
+    updatePlugin: (projectId: number, slug: string, updateCheckId?: number) =>
+      client.post<any>(`${basePath(projectId)}/update-plugin`, { slug, update_check_id: updateCheckId }, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Update all plugins (longer timeout for download + install)
      */
-    updateAllPlugins: (projectId: number) =>
-      client.post<any>(`${basePath(projectId)}/update-all-plugins`, {}, { timeout: LONG_ACTION_TIMEOUT }),
+    updateAllPlugins: (projectId: number, updateCheckId?: number) =>
+      client.post<any>(`${basePath(projectId)}/update-all-plugins`, { update_check_id: updateCheckId }, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Activate a plugin
@@ -308,8 +308,8 @@ export function createLsmApi(client: AxiosInstance) {
     /**
      * Update WordPress core
      */
-    updateCore: (projectId: number) =>
-      client.post<any>(`${basePath(projectId)}/update-core`, {}, { timeout: LONG_ACTION_TIMEOUT }),
+    updateCore: (projectId: number, updateCheckId?: number) =>
+      client.post<any>(`${basePath(projectId)}/update-core`, { update_check_id: updateCheckId }, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Get recovery status
@@ -356,8 +356,8 @@ export function createLsmApi(client: AxiosInstance) {
     /**
      * Update a specific theme (longer timeout for download + install)
      */
-    updateTheme: (projectId: number, slug: string) =>
-      client.post<any>(`${basePath(projectId)}/update-theme`, { slug }, { timeout: LONG_ACTION_TIMEOUT }),
+    updateTheme: (projectId: number, slug: string, updateCheckId?: number) =>
+      client.post<any>(`${basePath(projectId)}/update-theme`, { slug, update_check_id: updateCheckId }, { timeout: LONG_ACTION_TIMEOUT }),
 
     /**
      * Execute full emergency recovery
