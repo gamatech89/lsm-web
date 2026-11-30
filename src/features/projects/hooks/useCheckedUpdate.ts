@@ -40,20 +40,38 @@ export function useCheckedUpdate(projectId: number) {
   const [phase, setPhase] = useState<CheckPhase>('idle');
   const [lastCheck, setLastCheck] = useState<UpdateCheck | null>(null);
 
-  const finishLoop = useCallback(
-    async (checkId: number, again = false): Promise<UpdateCheck> => {
-      let check = (await api.updateChecks.finish(projectId, checkId, { again })).data.data;
-      for (let i = 1; check.status === 'running' && check.waiting && i < MAX_FINISH_CALLS; i++) {
-        await sleep(POLL_MS);
-        check = (await api.updateChecks.finish(projectId, checkId)).data.data;
+  /** The record as the API has it now (after a request of ours timed out, the API may still have finished it). */
+  const latest = useCallback(
+    async (checkId: number): Promise<UpdateCheck | null> => {
+      try {
+        const list = (await api.updateChecks.list(projectId)).data.data;
+        return list.find((c) => c.id === checkId) ?? null;
+      } catch {
+        return null;
       }
-      if (check.status === 'running') {
-        // Stop waiting for the update and check what the site looks like now.
-        check = (await api.updateChecks.finish(projectId, checkId, { again: true })).data.data;
-      }
-      return check;
     },
     [projectId],
+  );
+
+  const finishLoop = useCallback(
+    async (checkId: number, again = false): Promise<UpdateCheck | null> => {
+      try {
+        let check = (await api.updateChecks.finish(projectId, checkId, { again })).data.data;
+        for (let i = 1; check.status === 'running' && check.waiting && i < MAX_FINISH_CALLS; i++) {
+          await sleep(POLL_MS);
+          check = (await api.updateChecks.finish(projectId, checkId)).data.data;
+        }
+        if (check.status === 'running') {
+          // Stop waiting for the update and check what the site looks like now.
+          check = (await api.updateChecks.finish(projectId, checkId, { stop_waiting: true })).data.data;
+        }
+        return check;
+      } catch {
+        // Never leave the previous (often green) card standing: show this check as the API has it.
+        return latest(checkId);
+      }
+    },
+    [projectId, latest],
   );
 
   const refreshHistory = useCallback(() => {
@@ -86,14 +104,11 @@ export function useCheckedUpdate(projectId: number) {
       let check: UpdateCheck | null = null;
       if (checkId !== undefined) {
         setPhase('after');
-        try {
-          check = await finishLoop(checkId);
-        } catch {
-          check = null;
-        }
+        check = await finishLoop(checkId);
       }
 
-      if (check) setLastCheck(check);
+      // Replace the card of an earlier update in any case, so an old result never stands for this one.
+      setLastCheck(check);
       setPhase('idle');
       refreshHistory();
       return { result, error, check };
@@ -106,10 +121,8 @@ export function useCheckedUpdate(projectId: number) {
       setPhase('after');
       try {
         const check = await finishLoop(checkId, true);
-        setLastCheck(check);
+        if (check) setLastCheck(check);
         return check;
-      } catch {
-        return null;
       } finally {
         setPhase('idle');
         refreshHistory();

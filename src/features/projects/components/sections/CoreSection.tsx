@@ -136,6 +136,7 @@ export default function CoreSection({ project }: CoreSectionProps) {
       </div>
       {checked.lastCheck && (
         <UpdateCheckCard
+          key={checked.lastCheck.id}
           check={checked.lastCheck}
           projectId={project.id}
           projectUrl={project.url}

@@ -3,7 +3,7 @@
  * Themes and Core sections and the check history.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Card, Space, Typography, theme } from 'antd';
 import {
   CheckCircleFilled,
@@ -97,6 +97,11 @@ export default function UpdateCheckCard({ check, projectId, projectUrl, onCheckA
   const [expanded, setExpanded] = useState(check.status !== 'ok');
   const [historyOpen, setHistoryOpen] = useState(false);
 
+  // A new result (or "Check again" changing the verdict) opens the details unless it is OK.
+  useEffect(() => {
+    setExpanded(check.status !== 'ok');
+  }, [check.id, check.status]);
+
   const color =
     check.status === 'ok'
       ? token.colorSuccess
@@ -131,11 +136,9 @@ export default function UpdateCheckCard({ check, projectId, projectUrl, onCheckA
           <Text strong style={{ color }}>
             ● {headline(check)}
           </Text>
-          {check.status === 'ok' && (
-            <Button type="link" size="small" onClick={() => setExpanded((v) => !v)} style={{ padding: 0 }}>
-              {expanded ? 'Hide details' : 'Details'}
-            </Button>
-          )}
+          <Button type="link" size="small" onClick={() => setExpanded((v) => !v)} style={{ padding: 0 }}>
+            {expanded ? 'Hide details' : 'Details'}
+          </Button>
         </div>
 
         {expanded && (
@@ -171,7 +174,7 @@ export default function UpdateCheckCard({ check, projectId, projectUrl, onCheckA
               Open site
             </Button>
           )}
-          {onCheckAgain && check.status !== 'running' && (
+          {onCheckAgain && (
             <Button size="small" icon={<ReloadOutlined />} loading={checking} onClick={() => onCheckAgain(check.id)}>
               Check again
             </Button>

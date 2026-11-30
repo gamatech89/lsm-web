@@ -10,7 +10,7 @@ import type { AxiosInstance } from 'axios';
 import type { UpdateCheck, UpdateCheckAction } from '@lsm/types';
 
 const START_TIMEOUT = 60000;
-const FINISH_TIMEOUT = 90000;
+const FINISH_TIMEOUT = 130000; // same as the update calls; the API keeps a pass well below this
 
 export function createUpdateChecksApi(client: AxiosInstance) {
   const base = (projectId: number) => `/projects/${projectId}/update-checks`;
@@ -22,7 +22,7 @@ export function createUpdateChecksApi(client: AxiosInstance) {
     start: (projectId: number, body: { action: UpdateCheckAction; target?: string | null }) =>
       client.post<{ data: UpdateCheck }>(base(projectId), body, { timeout: START_TIMEOUT }),
 
-    finish: (projectId: number, checkId: number, body: { again?: boolean } = {}) =>
+    finish: (projectId: number, checkId: number, body: { again?: boolean; stop_waiting?: boolean } = {}) =>
       client.post<{ data: UpdateCheck }>(`${base(projectId)}/${checkId}/finish`, body, { timeout: FINISH_TIMEOUT }),
 
     setCheckPages: (projectId: number, pages: string[]) =>

@@ -457,6 +457,7 @@ export default function PluginsSection({ project }: PluginsSectionProps) {
 
       {checked.lastCheck && (
         <UpdateCheckCard
+          key={checked.lastCheck.id}
           check={checked.lastCheck}
           projectId={project.id}
           projectUrl={project.url}

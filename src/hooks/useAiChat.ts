@@ -2,6 +2,8 @@ import { useState, useCallback, useRef } from 'react';
 import { apiClient } from '@/lib/api';
 import i18n from 'i18next';
 
+const AI_CHAT_TIMEOUT = 300000;
+
 interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -79,6 +81,9 @@ export function useAiChat() {
         conversation_id: state.conversationId,
         history: history,
         language: currentLanguage, // Send language preference to backend
+      }, {
+        // Tool calls can run a plugin update with the site check around it (MS1): minutes, not 30 s.
+        timeout: AI_CHAT_TIMEOUT,
       });
 
       const assistantMessage: Message = {

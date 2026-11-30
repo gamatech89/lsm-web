@@ -101,7 +101,8 @@ export default function CheckPagesCard({ project, style }: CheckPagesCardProps) 
         </Space.Compact>
 
         <Space wrap>
-          <Button type="primary" loading={saveMutation.isPending} onClick={() => saveMutation.mutate(editable)}>
+          {/* Send "/" too: saving only the homepage must not mean "pick again automatically" (that is []). */}
+          <Button type="primary" loading={saveMutation.isPending} onClick={() => saveMutation.mutate(pages)}>
             Save
           </Button>
           <Button icon={<ReloadOutlined />} loading={saveMutation.isPending} onClick={() => saveMutation.mutate([])}>
