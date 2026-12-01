@@ -58,6 +58,7 @@ import { ResponsiveTable } from '@/components/common/ResponsiveTable';
 import type { Project, ProjectFilters } from '@lsm/types';
 import type { ColumnsType } from 'antd/es/table';
 import { useThemeStore } from '@/stores/theme';
+import { rememberProjectsListSearch } from '../listPath';
 
 dayjs.extend(relativeTime);
 
@@ -125,6 +126,11 @@ export function ProjectsPage() {
   // Filters state — derived from the URL; writes replace the current history
   // entry so typing in the search box does not spam history.
   const filters = useMemo(() => filtersFromParams(searchParams), [searchParams]);
+
+  // So the ← arrow inside a project comes back to this exact list (tags, filters, page).
+  useEffect(() => {
+    rememberProjectsListSearch(searchParams);
+  }, [searchParams]);
 
   const setFilters = useCallback(
     (update: (current: ProjectFilters) => ProjectFilters) => {
