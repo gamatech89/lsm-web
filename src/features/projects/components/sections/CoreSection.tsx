@@ -39,6 +39,7 @@ import { useThemeStore } from '@/stores/theme';
 import { queryKeys } from '@/lib/queryKeys';
 import { useCheckedUpdate } from '@/features/projects/hooks/useCheckedUpdate';
 import UpdateCheckCard from '@/features/projects/components/UpdateCheckCard';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -85,7 +86,7 @@ export default function CoreSection({ project }: CoreSectionProps) {
       refetchUpdates();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to update WordPress core'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update WordPress core')),
   });
 
   const refetch = () => {

@@ -36,6 +36,7 @@ import { useThemeStore } from '@/stores/theme';
 import { formatDate, formatRelativeTime, getHealthStatusConfig, getSecurityStatusConfig } from '@lsm/utils';
 import { api, apiClient } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useBackupSettings } from '@/hooks/useBackupSettings';
 import type { Project } from '@lsm/types';
 
@@ -43,7 +44,7 @@ const { Text, Title } = Typography;
 
 interface OverviewSectionProps {
   project: Project;
-  lsmStatus?: { connected: boolean };
+  lsmStatus?: { connected: boolean; configured?: boolean; message?: string };
   recoveryStatus?: { maintenance_mode: boolean };
   onSsoLogin: () => void;
   ssoLoading: boolean;
@@ -69,7 +70,7 @@ export function OverviewSection({
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.health(project.id) });
     },
-    onError: () => message.error('Failed to sync project'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to sync project')),
   });
 
   const healthConfig = getHealthStatusConfig(project.health_status);
@@ -223,16 +224,18 @@ export function OverviewSection({
                 Visit Site
               </Button>
             )}
-            {lsmStatus?.connected && (
-              <Button 
-                type="primary" 
-                icon={<LoginOutlined />} 
-                onClick={onSsoLogin}
-                loading={ssoLoading}
-              >
+            {lsmStatus?.connected ? (
+              <Button type="primary" icon={<LoginOutlined />} onClick={onSsoLogin} loading={ssoLoading}>
                 WP Admin Login
               </Button>
-            )}
+            ) : lsmStatus?.configured ? (
+              // Say why instead of hiding the button (e.g. the host blocks LSM).
+              <Tooltip title={lsmStatus.message || 'LSM cannot reach the plugin on this site'}>
+                <Button type="primary" icon={<LoginOutlined />} disabled>
+                  WP Admin Login
+                </Button>
+              </Tooltip>
+            ) : null}
             <Button
               icon={<SyncOutlined spin={resyncMutation.isPending} />}
               onClick={() => resyncMutation.mutate()}

@@ -24,6 +24,7 @@ import {
   Popconfirm,
   Modal,
   Switch,
+  Tooltip,
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -43,6 +44,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, apiClient } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { getHealthStatusConfig, getSecurityStatusConfig } from '@lsm/utils';
 import { useThemeStore } from '@/stores/theme';
 import { useAuthStore, useIsAdmin, useCurrentUser } from '@/stores/auth';
@@ -171,8 +173,8 @@ export function ProjectDetailPageV2() {
       } else {
         message.error('Failed to generate login token');
       }
-    } catch {
-      message.error('SSO login failed');
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'WordPress login failed'));
     } finally {
       setSsoLoading(false);
     }
@@ -185,7 +187,7 @@ export function ProjectDetailPageV2() {
       message.success('Maintenance mode enabled');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(projectId) });
     },
-    onError: () => message.error('Failed to enable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to enable maintenance mode')),
   });
 
   const disableMaintenanceMutation = useMutation({
@@ -194,7 +196,7 @@ export function ProjectDetailPageV2() {
       message.success('Maintenance mode disabled');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(projectId) });
     },
-    onError: () => message.error('Failed to disable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to disable maintenance mode')),
   });
 
   // Re-sync (health check)
@@ -204,7 +206,7 @@ export function ProjectDetailPageV2() {
       message.success('Project synced successfully');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(projectId) });
     },
-    onError: () => message.error('Failed to sync project'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to sync project')),
   });
 
   // Delete project
@@ -216,7 +218,7 @@ export function ProjectDetailPageV2() {
       message.success('Project deleted');
       navigate(projectsListPath());
     },
-    onError: () => message.error('Failed to delete project'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to delete project')),
   });
 
   if (isLoading) {
@@ -375,11 +377,18 @@ export function ProjectDetailPageV2() {
                 Visit site
               </Button>
             )}
-            {lsmStatus?.connected && (
+            {lsmStatus?.connected ? (
               <Button type="primary" icon={<LoginOutlined />} onClick={handleSsoLogin} loading={ssoLoading} size="small">
                 Admin
               </Button>
-            )}
+            ) : lsmStatus?.configured ? (
+              // Say why instead of hiding the button (e.g. the host blocks LSM).
+              <Tooltip title={lsmStatus.message || 'LSM cannot reach the plugin on this site'}>
+                <Button type="primary" icon={<LoginOutlined />} size="small" disabled>
+                  Admin
+                </Button>
+              </Tooltip>
+            ) : null}
             {canEdit && (
               <Button icon={<EditOutlined />} onClick={() => setShowEditModal(true)} size="small">
                 Edit

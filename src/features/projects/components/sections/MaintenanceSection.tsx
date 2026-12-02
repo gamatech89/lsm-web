@@ -39,6 +39,7 @@ import { useThemeStore } from '@/stores/theme';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 const { Text, Title } = Typography;
 
@@ -89,7 +90,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       message.success(`Cache cleared: ${clearedList}`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to clear cache'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to clear cache')),
   });
 
   const flushRewriteMutation = useMutation({
@@ -98,7 +99,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       message.success('Permalinks flushed successfully');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to flush permalinks'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to flush permalinks')),
   });
 
   const optimizeDbMutation = useMutation({
@@ -110,7 +111,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       message.success(`Database optimized: ${tables} tables, ${saved} saved`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to optimize database'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to optimize database')),
   });
 
   const cleanupDbMutation = useMutation({
@@ -140,7 +141,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       refetchDbStats();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to cleanup database'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to cleanup database')),
   });
 
   // Maintenance Mode Mutations
@@ -151,7 +152,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       refetchStatus();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to enable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to enable maintenance mode')),
   });
 
   const disableMaintenanceMutation = useMutation({
@@ -161,7 +162,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       refetchStatus();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to disable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to disable maintenance mode')),
   });
 
   // Emergency Recovery Mutations
@@ -172,7 +173,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       refetchStatus();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to disable plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to disable plugins')),
   });
 
   const restorePluginsMutation = useMutation({
@@ -182,7 +183,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       refetchStatus();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to restore plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to restore plugins')),
   });
 
   const emergencyRecoveryMutation = useMutation({
@@ -192,7 +193,7 @@ export default function MaintenanceSection({ project }: MaintenanceSectionProps)
       refetchStatus();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to execute emergency recovery'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to execute emergency recovery')),
   });
 
   const cardStyle = {

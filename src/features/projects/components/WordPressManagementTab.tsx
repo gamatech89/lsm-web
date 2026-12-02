@@ -47,7 +47,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
-import { getBlobApiErrorMessage } from '@/lib/apiError';
+import { getApiErrorMessage, getBlobApiErrorMessage } from '@/lib/apiError';
 import { queryKeys } from '@/lib/queryKeys';
 
 const { Title, Text, Paragraph } = Typography;
@@ -113,8 +113,8 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       } else {
         message.error('Failed to generate login token');
       }
-    } catch (error: any) {
-      message.error(error.response?.data?.error || 'Failed to login');
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'WordPress login failed'));
     } finally {
       setSsoLoading(false);
     }
@@ -128,7 +128,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       message.success(`Cleared ${cleared} cache type(s)`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to clear cache'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to clear cache')),
   });
 
   const optimizeDbMutation = useMutation({
@@ -137,7 +137,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       message.success(`Optimized ${response.data.tables_count || 0} tables`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to optimize database'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to optimize database')),
   });
 
   const flushRewriteMutation = useMutation({
@@ -146,7 +146,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       message.success('Rewrite rules flushed');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to flush rewrite rules'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to flush rewrite rules')),
   });
 
   const updateAllPluginsMutation = useMutation({
@@ -165,7 +165,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       refetchHealth();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to update plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update plugins')),
   });
 
   const updateCoreMutation = useMutation({
@@ -176,7 +176,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       refetchHealth();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to update WordPress core'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update WordPress core')),
   });
 
   const enableMaintenanceMutation = useMutation({
@@ -186,7 +186,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       refetchRecoveryStatus();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to enable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to enable maintenance mode')),
   });
 
   const disableMaintenanceMutation = useMutation({
@@ -196,7 +196,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       refetchRecoveryStatus();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to disable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to disable maintenance mode')),
   });
 
   const disablePluginsMutation = useMutation({
@@ -205,7 +205,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       message.warning(`Disabled ${response.data.disabled_count || 0} plugin(s)`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to disable plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to disable plugins')),
   });
 
   const restorePluginsMutation = useMutation({
@@ -214,7 +214,7 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       message.success(`Restored ${response.data.restored_count || 0} plugin(s)`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to restore plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to restore plugins')),
   });
 
   const emergencyRecoveryMutation = useMutation({
@@ -223,13 +223,13 @@ export function WordPressManagementTab({ project }: WordPressManagementTabProps)
       message.warning('Emergency recovery executed!');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to execute emergency recovery'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to execute emergency recovery')),
   });
 
   const syncWpAccountsMutation = useMutation({
     mutationFn: () => api.lsm.syncWpAccounts(project.id),
     onSuccess: () => message.success('WP account sync queued. Accounts will be synced shortly.'),
-    onError: () => message.error('Failed to sync WP accounts'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to sync WP accounts')),
   });
 
   // Calculate update counts

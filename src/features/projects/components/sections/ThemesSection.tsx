@@ -41,6 +41,7 @@ import { useThemeStore } from '@/stores/theme';
 import { queryKeys } from '@/lib/queryKeys';
 import { useCheckedUpdate } from '@/features/projects/hooks/useCheckedUpdate';
 import UpdateCheckCard from '@/features/projects/components/UpdateCheckCard';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 const { Title, Text } = Typography;
 
@@ -86,7 +87,7 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
       message.success('Switched to default theme');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to switch theme'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to switch theme')),
   });
 
   // Activate theme mutation
@@ -96,7 +97,7 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
       message.success('Theme activated');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to activate theme'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to activate theme')),
   });
 
   // Site check around every update (MS1)
@@ -113,7 +114,7 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
       message.success('Theme updated successfully');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: (error: any) => message.error(error?.response?.data?.error || 'Failed to update theme'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update theme')),
   });
 
   // Show empty state if not connected
