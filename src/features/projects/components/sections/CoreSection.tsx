@@ -37,6 +37,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useThemeStore } from '@/stores/theme';
 import { queryKeys } from '@/lib/queryKeys';
+import { useCheckedUpdate } from '@/features/projects/hooks/useCheckedUpdate';
+import UpdateCheckCard from '@/features/projects/components/UpdateCheckCard';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -67,9 +69,16 @@ export default function CoreSection({ project }: CoreSectionProps) {
     staleTime: 30000,
   });
 
-  // Update core mutation
+  // Site check around every update (MS1)
+  const checked = useCheckedUpdate(project.id, ['core']);
+
+  // Update core mutation, with the site check before and after
   const updateCoreMutation = useMutation({
-    mutationFn: () => api.lsm.updateCore(project.id),
+    mutationFn: async () => {
+      const { result, error } = await checked.run('core', null, (checkId) => api.lsm.updateCore(project.id, checkId));
+      if (error) throw error;
+      return result;
+    },
     onSuccess: () => {
       message.success('WordPress core updated successfully');
       refetchHealth();
@@ -118,10 +127,23 @@ export default function CoreSection({ project }: CoreSectionProps) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Title level={5} style={{ margin: 0 }}>WordPress Core</Title>
-        <Button icon={<ReloadOutlined />} onClick={refetch}>
-          Refresh
-        </Button>
+        <Space>
+          {checked.phaseText && <Text type="secondary">{checked.phaseText}</Text>}
+          <Button icon={<ReloadOutlined />} onClick={refetch}>
+            Refresh
+          </Button>
+        </Space>
       </div>
+      {checked.lastCheck && (
+        <UpdateCheckCard
+          key={checked.lastCheck.id}
+          check={checked.lastCheck}
+          projectId={project.id}
+          projectUrl={project.url}
+          onCheckAgain={checked.checkAgain}
+          checking={checked.phase === 'after'}
+        />
+      )}
 
       {/* Update Alert */}
       {hasUpdate && (

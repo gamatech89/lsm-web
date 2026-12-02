@@ -88,6 +88,8 @@ export interface Project {
   php_version: string | null;
   /** Version of our Landeseiten Maintenance plugin on the site, from its last health check. */
   lsm_plugin_version?: string | null;
+  /** Key pages the site check after updates loads (MS1). Null = picked automatically on the next update. */
+  check_pages?: string[] | null;
   outdated_plugins_count: number | null;
   last_health_details: Record<string, unknown> | null;
   /** Whether a health check secret (WP plugin API key) is configured. The secret itself is never returned by the API. */
@@ -576,4 +578,45 @@ export interface CreatedIntegrationToken {
   /** Plaintext. Returned exactly once, by the create call only. */
   token: string;
   integration_token: IntegrationToken;
+}
+
+// =============================================================================
+// Site check around updates (MS1)
+// =============================================================================
+
+export type UpdateCheckStatus = 'running' | 'ok' | 'warning' | 'broken' | 'failed';
+export type UpdateCheckAction = 'plugins_all' | 'plugin' | 'theme' | 'core';
+export type UpdateCheckTrigger = 'app' | 'ai' | 'auto';
+export type UpdateCheckLevel = 'broken' | 'warning' | 'known' | 'blocked';
+
+export interface UpdateCheckFinding {
+  target: string;
+  level: UpdateCheckLevel;
+  rule: string;
+  text: string;
+}
+
+export interface UpdateCheckTarget {
+  target: string;
+  label: string;
+  state: 'ok' | UpdateCheckLevel | 'unchecked';
+}
+
+export interface UpdateCheck {
+  id: number;
+  project_id: number;
+  trigger: UpdateCheckTrigger;
+  action: UpdateCheckAction;
+  target: string | null;
+  status: UpdateCheckStatus;
+  /** True while the update hasn't reported back and the check is waiting for it. */
+  waiting: boolean;
+  reason: string | null;
+  notes: string[];
+  findings: UpdateCheckFinding[];
+  targets: UpdateCheckTarget[];
+  update_result: Record<string, unknown> | null;
+  started_at: string | null;
+  finished_at: string | null;
+  user: { id: number; name: string } | null;
 }
