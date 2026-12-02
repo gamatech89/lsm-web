@@ -77,6 +77,7 @@ import { TodoDetailModal } from '../components/TodoDetailModal';
 import { MaintenanceReportFormModal } from '../components/MaintenanceReportFormModal';
 import { WordPressManagementTab } from '../components/WordPressManagementTab';
 import { SupportTicketsTab } from '../components/SupportTicketsTab';
+import { projectsListPath } from '../listPath';
 
 // Inline sections for Todos, Resources, Reports (existing functionality)
 // Note: Todos, Resources, and Reports sections reuse existing components
@@ -213,7 +214,7 @@ export function ProjectDetailPageV2() {
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all() });
       message.success('Project deleted');
-      navigate('/projects');
+      navigate(projectsListPath());
     },
     onError: () => message.error('Failed to delete project'),
   });
@@ -325,7 +326,7 @@ export function ProjectDetailPageV2() {
       <PageHeader
         prefix={
           <>
-            <Link to="/projects">
+            <Link to={projectsListPath()}>
               <Button icon={<ArrowLeftOutlined />} type="text" size="small" />
             </Link>
             <Avatar
