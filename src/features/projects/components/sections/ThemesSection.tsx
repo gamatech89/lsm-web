@@ -39,6 +39,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useThemeStore } from '@/stores/theme';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 const { Title, Text } = Typography;
 
@@ -84,7 +85,7 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
       message.success('Switched to default theme');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to switch theme'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to switch theme')),
   });
 
   // Activate theme mutation
@@ -94,7 +95,7 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
       message.success('Theme activated');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to activate theme'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to activate theme')),
   });
 
   // Update theme mutation
@@ -104,7 +105,7 @@ export default function ThemesSection({ project }: ThemesSectionProps) {
       message.success('Theme updated successfully');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: (error: any) => message.error(error?.response?.data?.error || 'Failed to update theme'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update theme')),
   });
 
   // Show empty state if not connected

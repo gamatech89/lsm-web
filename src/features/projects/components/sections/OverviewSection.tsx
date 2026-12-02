@@ -44,7 +44,7 @@ const { Text, Title } = Typography;
 
 interface OverviewSectionProps {
   project: Project;
-  lsmStatus?: { connected: boolean };
+  lsmStatus?: { connected: boolean; configured?: boolean; message?: string };
   recoveryStatus?: { maintenance_mode: boolean };
   onSsoLogin: () => void;
   ssoLoading: boolean;
@@ -224,16 +224,18 @@ export function OverviewSection({
                 Visit Site
               </Button>
             )}
-            {lsmStatus?.connected && (
-              <Button 
-                type="primary" 
-                icon={<LoginOutlined />} 
-                onClick={onSsoLogin}
-                loading={ssoLoading}
-              >
+            {lsmStatus?.connected ? (
+              <Button type="primary" icon={<LoginOutlined />} onClick={onSsoLogin} loading={ssoLoading}>
                 WP Admin Login
               </Button>
-            )}
+            ) : lsmStatus?.configured ? (
+              // Say why instead of hiding the button (e.g. the host blocks LSM).
+              <Tooltip title={lsmStatus.message || 'LSM cannot reach the plugin on this site'}>
+                <Button type="primary" icon={<LoginOutlined />} disabled>
+                  WP Admin Login
+                </Button>
+              </Tooltip>
+            ) : null}
             <Button
               icon={<SyncOutlined spin={resyncMutation.isPending} />}
               onClick={() => resyncMutation.mutate()}

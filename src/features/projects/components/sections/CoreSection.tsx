@@ -37,6 +37,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useThemeStore } from '@/stores/theme';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -76,7 +77,7 @@ export default function CoreSection({ project }: CoreSectionProps) {
       refetchUpdates();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to update WordPress core'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update WordPress core')),
   });
 
   const refetch = () => {

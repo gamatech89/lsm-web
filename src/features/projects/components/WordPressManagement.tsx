@@ -41,6 +41,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useThemeStore } from '@/stores/theme';
 import { formatRelativeTime } from '@lsm/utils';
 
@@ -82,8 +83,8 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       } else {
         message.error('Failed to generate login token');
       }
-    } catch (error: any) {
-      message.error(error.response?.data?.error || 'Failed to login');
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'WordPress login failed'));
     } finally {
       setSsoLoading(false);
     }
@@ -97,7 +98,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.success(`Cleared ${cleared} cache type(s)`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to clear cache'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to clear cache')),
   });
 
   // Optimize DB mutation
@@ -107,7 +108,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.success(`Optimized ${response.data.tables_count || 0} tables`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to optimize database'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to optimize database')),
   });
 
   // Flush rewrite mutation
@@ -117,7 +118,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.success('Rewrite rules flushed');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to flush rewrite rules'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to flush rewrite rules')),
   });
 
   // Update all plugins mutation
@@ -136,7 +137,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       refetchUpdates();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to update plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update plugins')),
   });
 
   // Update core mutation
@@ -147,7 +148,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       refetchUpdates();
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to update WordPress core'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update WordPress core')),
   });
 
   // Enable maintenance mutation
@@ -157,7 +158,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.success('Maintenance mode enabled');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to enable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to enable maintenance mode')),
   });
 
   // Disable maintenance mutation
@@ -167,7 +168,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.success('Maintenance mode disabled');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to disable maintenance mode'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to disable maintenance mode')),
   });
 
   // Disable all plugins mutation
@@ -177,7 +178,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.warning(`Disabled ${response.data.disabled_count || 0} plugin(s)`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to disable plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to disable plugins')),
   });
 
   // Restore plugins mutation
@@ -187,7 +188,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.success(`Restored ${response.data.restored_count || 0} plugin(s)`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to restore plugins'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to restore plugins')),
   });
 
   // Emergency recovery mutation
@@ -197,7 +198,7 @@ export function WordPressManagement({ project, isDark }: WordPressManagementProp
       message.warning('Emergency recovery executed!');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to execute emergency recovery'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to execute emergency recovery')),
   });
 
   // Card style
