@@ -36,6 +36,7 @@ import { useThemeStore } from '@/stores/theme';
 import { formatDate, formatRelativeTime, getHealthStatusConfig, getSecurityStatusConfig } from '@lsm/utils';
 import { api, apiClient } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useBackupSettings } from '@/hooks/useBackupSettings';
 import type { Project } from '@lsm/types';
 
@@ -69,7 +70,7 @@ export function OverviewSection({
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.health(project.id) });
     },
-    onError: () => message.error('Failed to sync project'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to sync project')),
   });
 
   const healthConfig = getHealthStatusConfig(project.health_status);

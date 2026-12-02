@@ -43,6 +43,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, apiClient } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { getHealthStatusConfig, getSecurityStatusConfig } from '@lsm/utils';
 import { useThemeStore } from '@/stores/theme';
 import { useAuthStore, useIsAdmin, useCurrentUser } from '@/stores/auth';
@@ -203,7 +204,7 @@ export function ProjectDetailPageV2() {
       message.success('Project synced successfully');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(projectId) });
     },
-    onError: () => message.error('Failed to sync project'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to sync project')),
   });
 
   // Delete project
