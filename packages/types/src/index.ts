@@ -395,7 +395,8 @@ export interface ProjectFilters {
   security?: SecurityStatus | 'all';
   manager_id?: number;
   developer_id?: number;
-  tag?: string;
+  /** Tag slugs, comma-separated; a project matches if it has any of them (T7). */
+  tags?: string;
   sort_by?: 'created_at' | 'updated_at' | 'name' | 'pending_todos_count';
   sort_dir?: 'asc' | 'desc';
 }

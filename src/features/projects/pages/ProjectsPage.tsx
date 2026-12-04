@@ -8,7 +8,7 @@
  * - PM vs Developer color distinction
  */
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import dayjs from 'dayjs';
@@ -77,7 +77,7 @@ const DEFAULT_FILTERS: ProjectFilters = {
 
 const FILTER_PARAM_KEYS = [
   'search', 'health', 'security', 'manager_id', 'developer_id',
-  'tag', 'sort_by', 'sort_dir', 'page', 'per_page',
+  'tags', 'sort_by', 'sort_dir', 'page', 'per_page',
 ] as const;
 
 const NUMERIC_FILTER_KEYS: readonly string[] = ['page', 'per_page', 'manager_id', 'developer_id'];
@@ -94,6 +94,9 @@ function filtersFromParams(params: URLSearchParams): ProjectFilters {
       (filters as any)[key] = raw;
     }
   }
+  // Old links filtered by one tag (?tag=slug); they now mean a single selected tag.
+  const legacyTag = params.get('tag');
+  if (!filters.tags && legacyTag) filters.tags = legacyTag;
   return filters;
 }
 
@@ -101,6 +104,7 @@ function filtersFromParams(params: URLSearchParams): ProjectFilters {
 // deep link not yet consumed by its effect) is carried over untouched.
 function paramsFromFilters(filters: ProjectFilters, base?: URLSearchParams): URLSearchParams {
   const params = new URLSearchParams(base);
+  params.delete('tag'); // replaced by 'tags' (T7)
   for (const key of FILTER_PARAM_KEYS) {
     params.delete(key);
     const value = (filters as any)[key];
@@ -159,6 +163,29 @@ export function ProjectsPage() {
     queryFn: () => api.projects.getFilterOptions().then(r => r.data.data),
     staleTime: 1000 * 60 * 10, // 10 minutes
   });
+
+  // Several tags at once (T7): a project is listed if it has any of them.
+  const selectedTags = filters.tags ? filters.tags.split(',').filter(Boolean) : [];
+  const selectedTagNames = selectedTags
+    .map((slug) => (filterOptions?.tags ?? []).find((tag: any) => tag.slug === slug)?.name ?? slug)
+    .join(', ');
+  const tagSelect = (style?: CSSProperties) => (
+    <Select
+      mode="multiple"
+      // The filter row is narrow: show the chosen tags as one line of names, not as chips.
+      maxTagCount={0}
+      maxTagPlaceholder={() => <span title={selectedTagNames}>{selectedTagNames}</span>}
+      style={{ minWidth: 160, ...style }}
+      value={selectedTags}
+      onChange={(values: string[]) => setFilters(f => ({ ...f, tags: values.length ? values.join(',') : undefined, page: 1 }))}
+      options={(filterOptions?.tags ?? []).map((tag: any) => ({
+        label: <Tag color={tag.color || 'default'}>{tag.name}</Tag>,
+        value: tag.slug,
+      }))}
+      placeholder="Tags"
+      allowClear
+    />
+  );
 
   // user_id URL param drives the manager/developer filter — read directly from
   // the URL (not a ref) so a second navigation to /projects?user_id=… while this
@@ -718,19 +745,7 @@ export function ProjectsPage() {
                   />
                 )}
                 {filterOptions?.tags && filterOptions.tags.length > 0 && (
-                  <Select
-                    value={(filters as any).tag || undefined}
-                    onChange={(value) => setFilters(f => ({ ...f, tag: value || undefined, page: 1 }))}
-                    options={[
-                      { label: t('projects.filters.allTags'), value: '' },
-                      ...filterOptions.tags.map((t: any) => ({
-                        label: <Tag color={t.color || 'default'}>{t.name}</Tag>,
-                        value: t.slug
-                      })),
-                    ]}
-                    placeholder="Tag"
-                    allowClear
-                  />
+                  tagSelect()
                 )}
               </div>
               <Button
@@ -801,20 +816,7 @@ export function ProjectsPage() {
                 />
               )}
               {filterOptions?.tags && filterOptions.tags.length > 0 && (
-                <Select
-                  style={{ width: 140 }}
-                  value={(filters as any).tag || undefined}
-                  onChange={(value) => setFilters(f => ({ ...f, tag: value || undefined, page: 1 }))}
-                  options={[
-                    { label: t('projects.filters.allTags'), value: '' },
-                    ...filterOptions.tags.map((t: any) => ({
-                      label: <Tag color={t.color || 'default'}>{t.name}</Tag>,
-                      value: t.slug
-                    })),
-                  ]}
-                  placeholder="Tag"
-                  allowClear
-                />
+                tagSelect({ minWidth: 140 })
               )}
               <Button
                 icon={<ReloadOutlined />}
