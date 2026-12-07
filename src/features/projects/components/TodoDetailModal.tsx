@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import DOMPurify from 'dompurify';
 import {
   Modal,
   Typography,
@@ -499,7 +500,9 @@ export function TodoDetailModal({
                 <div
                   className="todo-description-content"
                   style={{ margin: 0 }}
-                  dangerouslySetInnerHTML={{ __html: mainHtml }}
+                  // S12: descriptions can come from client tickets; strip scripts and event
+                  // handlers before rendering (the login token sits in localStorage).
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(mainHtml) }}
                 />
               ) : (
                 <Text type="secondary" style={{ fontStyle: 'italic' }}>No description</Text>
