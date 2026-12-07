@@ -142,7 +142,8 @@ export function TodoFormModal({
       formData.append('title', values.title);
       if (values.description) formData.append('description', values.description);
       formData.append('priority', values.priority);
-      formData.append('status', 'pending');
+      // U1: only a new todo starts as pending; an edit keeps its status.
+      if (!isEditMode) formData.append('status', 'pending');
       if (values.due_date) formData.append('due_date', values.due_date.format('YYYY-MM-DD'));
       if (values.assigned_to) formData.append('assignee_id', values.assigned_to.toString());
 
@@ -164,7 +165,7 @@ export function TodoFormModal({
     } else {
       data = {
         ...values,
-        status: 'pending',
+        ...(isEditMode ? {} : { status: 'pending' }), // U1: an edit keeps the todo's status
         due_date: values.due_date?.format('YYYY-MM-DD'),
         assignee_id: values.assigned_to,
         library_resource_ids: selectedResourceIds,
