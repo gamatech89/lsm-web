@@ -86,7 +86,9 @@ export default function TodosSection({ project }: TodosSectionProps) {
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingTodo, setEditingTodo] = useState<any>(null);
-  const [viewingTodo, setViewingTodo] = useState<any>(null);
+  // U2: keep only the id; the modal always gets the live todo, so saving from it never
+  // undoes a change made since it was opened.
+  const [viewingTodoId, setViewingTodoId] = useState<number | null>(null);
 
   // Filters
   const [filterStatus, setFilterStatus] = useState<string | undefined>(undefined);
@@ -101,6 +103,7 @@ export default function TodosSection({ project }: TodosSectionProps) {
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null);
 
   const allTodos = project.todos || [];
+  const viewingTodo = viewingTodoId !== null ? allTodos.find((t: any) => t.id === viewingTodoId) ?? null : null;
 
   // Calculate team members from project — all managers (multi) with legacy
   // single-manager fallback, plus developers, deduped by id
@@ -294,7 +297,7 @@ export default function TodosSection({ project }: TodosSectionProps) {
                 textDecoration: record.status === 'completed' ? 'line-through' : 'none',
                 opacity: record.status === 'completed' ? 0.6 : 1,
               }}
-              onClick={() => setViewingTodo(record)}
+              onClick={() => setViewingTodoId(record.id)}
             >
               {title}
             </Text>
@@ -434,7 +437,7 @@ export default function TodosSection({ project }: TodosSectionProps) {
             key: 'view',
             icon: <EyeOutlined />,
             label: 'View Details',
-            onClick: () => setViewingTodo(record),
+            onClick: () => setViewingTodoId(record.id),
           },
           {
             key: 'edit',
@@ -749,7 +752,7 @@ export default function TodosSection({ project }: TodosSectionProps) {
                               : isDark ? '#1e293b' : '#fff',
                             boxShadow: isDark ? '0 1px 3px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.06)',
                           }}
-                          onClick={() => setViewingTodo(todo)}
+                          onClick={() => setViewingTodoId(todo.id)}
                         >
                           <div>
                             <Space size={4} style={{ marginBottom: 4 }}>
@@ -834,12 +837,12 @@ export default function TodosSection({ project }: TodosSectionProps) {
       {viewingTodo && (
         <TodoDetailModal
           open={!!viewingTodo}
-          onClose={() => setViewingTodo(null)}
+          onClose={() => setViewingTodoId(null)}
           todo={viewingTodo}
           projectId={project.id}
           teamMembers={teamMembers}
           onEdit={() => {
-            setViewingTodo(null);
+            setViewingTodoId(null);
             setEditingTodo(viewingTodo);
           }}
         />

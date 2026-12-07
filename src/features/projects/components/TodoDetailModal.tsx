@@ -139,13 +139,15 @@ export function TodoDetailModal({
   const actualMinutes = timeEntries?.reduce((sum: number, entry: any) => sum + (entry.duration_minutes || 0), 0) || 0;
   const estimatedMinutes = todo?.estimated_minutes || 0;
 
-  // Reset description editing state when modal opens/closes
+  // Reset description editing state when the modal opens or shows another todo. Not on
+  // every refresh of the live todo (U2): that would throw the user out of the editor.
   useEffect(() => {
     if (open && todo) {
       setDescription(todo.description || '');
       setIsEditingDescription(false);
     }
-  }, [open, todo]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the todo itself changes
+  }, [open, todo?.id]);
 
   // Fetch image preview for attachments
   const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
