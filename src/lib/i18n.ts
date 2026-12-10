@@ -265,6 +265,7 @@ const resources = {
         filters: {
           allHealth: 'All Health',
           allSecurity: 'All Security',
+          resetFilters: 'Reset filters',
           allManagers: 'All Managers',
           allDevelopers: 'All Developers',
           allTags: 'All Tags',
@@ -1794,6 +1795,7 @@ const resources = {
         filters: {
           allHealth: 'Alle Status',
           allSecurity: 'Alle Sicherheit',
+          resetFilters: 'Filter zurücksetzen',
           allManagers: 'Alle Manager',
           allDevelopers: 'Alle Entwickler',
           allTags: 'Alle Tags',

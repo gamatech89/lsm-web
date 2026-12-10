@@ -32,7 +32,7 @@ import {
   PlusOutlined,
   SearchOutlined,
   CalendarOutlined,
-  ReloadOutlined,
+  UndoOutlined,
   FolderOutlined,
   WarningOutlined,
   ExclamationCircleOutlined,
@@ -143,15 +143,29 @@ export function ProjectsPage() {
     [setSearchParams]
   );
 
+  // T6: the arrow next to the filters resets them (it used to only reload; the
+  // list already refreshes itself every minute). Sort and page size are kept.
+  const hasActiveFilters = Boolean(
+    filters.search || filters.health !== 'all' || filters.security !== 'all'
+    || filters.manager_id || filters.developer_id || filters.tags
+  );
+  const resetFilters = useCallback(() => {
+    setFilters(f => ({
+      ...DEFAULT_FILTERS,
+      per_page: f.per_page,
+      ...((f as any).sort_by ? { sort_by: (f as any).sort_by, sort_dir: (f as any).sort_dir } : {}),
+    }));
+  }, [setFilters]);
+
   // Fetch projects
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: queryKeys.projects.list(filters),
     queryFn: () => api.projects.list(filters).then(r => r.data),
     refetchInterval: 60_000,
   });
 
   // Fetch stats
-  const { data: stats, refetch: refetchStats } = useQuery({
+  const { data: stats } = useQuery({
     queryKey: queryKeys.projects.stats(),
     queryFn: () => api.projects.getStats().then(r => r.data.data),
     staleTime: 1000 * 60 * 5, // 5 minutes
@@ -748,13 +762,17 @@ export function ProjectsPage() {
                   tagSelect()
                 )}
               </div>
-              <Button
-                icon={<ReloadOutlined />}
-                onClick={() => { refetch(); refetchStats(); }}
-                type="text"
-                block
-                style={{ color: isDark ? '#94a3b8' : '#64748b' }}
-              />
+              <Tooltip title={t('projects.filters.resetFilters')}>
+                <Button
+                  icon={<UndoOutlined />}
+                  onClick={resetFilters}
+                  disabled={!hasActiveFilters}
+                  aria-label={t('projects.filters.resetFilters')}
+                  type="text"
+                  block
+                  style={{ color: isDark ? '#94a3b8' : '#64748b' }}
+                />
+              </Tooltip>
             </div>
           ) : (
             <Space wrap size={8} style={{ width: '100%' }}>
@@ -818,12 +836,16 @@ export function ProjectsPage() {
               {filterOptions?.tags && filterOptions.tags.length > 0 && (
                 tagSelect({ minWidth: 140 })
               )}
-              <Button
-                icon={<ReloadOutlined />}
-                onClick={() => { refetch(); refetchStats(); }}
-                type="text"
-                style={{ color: isDark ? '#94a3b8' : '#64748b' }}
-              />
+              <Tooltip title={t('projects.filters.resetFilters')}>
+                <Button
+                  icon={<UndoOutlined />}
+                  onClick={resetFilters}
+                  disabled={!hasActiveFilters}
+                  aria-label={t('projects.filters.resetFilters')}
+                  type="text"
+                  style={{ color: isDark ? '#94a3b8' : '#64748b' }}
+                />
+              </Tooltip>
             </Space>
           )}
         </div>
