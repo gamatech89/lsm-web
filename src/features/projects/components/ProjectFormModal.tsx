@@ -265,6 +265,8 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
           <Select
             mode="multiple"
             options={tagOptions}
+            // T4: search by tag name; antd filters on the value (the numeric id) by default
+            optionFilterProp="label"
             placeholder="Select tags"
             allowClear
           />
