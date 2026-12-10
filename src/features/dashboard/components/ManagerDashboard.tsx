@@ -134,7 +134,7 @@ export function ManagerDashboard() {
             color="#f59e0b"
             trend={stats.at_risk > 0 ? 'down' : 'neutral'}
             trendValue={stats.at_risk > 0 ? t('dashboard.needsAttentionSuffix') : ''}
-            onClick={() => navigate('/projects?status=risk')}
+            onClick={() => navigate('/projects?security=compromised')} // T3: the list has no status filter; at risk = compromised
           />
         </Col>
          <Col xs={12} lg={6}>

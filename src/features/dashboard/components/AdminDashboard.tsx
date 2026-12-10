@@ -371,7 +371,7 @@ export function AdminDashboard() {
             icon={<AlertOutlined />}
             color="#f59e0b"
             suffix={t('dashboard.suffixes.warnings')}
-            onClick={() => navigate('/projects?status=risk')}
+            onClick={() => navigate('/projects?security=compromised')} // T3: the list has no status filter; at risk = compromised
           />
         </Col>
         <Col xs={12} sm={12} md={12} lg={6}>
