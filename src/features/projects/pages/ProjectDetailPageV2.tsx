@@ -45,6 +45,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, apiClient } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { getApiErrorMessage } from '@/lib/apiError';
+import { ProjectTagsInline } from '../components/ProjectTagsInline';
 import { getHealthStatusConfig, getSecurityStatusConfig } from '@lsm/utils';
 import { useThemeStore } from '@/stores/theme';
 import { useAuthStore, useIsAdmin, useCurrentUser } from '@/stores/auth';
@@ -358,6 +359,7 @@ export function ProjectDetailPageV2() {
                 <LockOutlined /> {securityConfig.label}
               </Tag>
             )}
+            <ProjectTagsInline projectId={project.id} tags={project.tags} canEdit={!!canEdit} />
           </>
         }
         primaryAction={
