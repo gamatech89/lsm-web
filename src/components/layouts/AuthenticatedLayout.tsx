@@ -41,7 +41,7 @@ import {
 import type { ItemType } from 'antd/es/menu/interface';
 import type { MenuProps } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore, useIsAdmin, useCanManageProjects } from '@/stores/auth';
+import { useAuthStore, useIsAdmin, useCanManageProjects, useCurrentUser } from '@/stores/auth';
 import { useThemeStore } from '@/stores/theme';
 import { api, apiClient } from '@/lib/api';
 import { useTokenRefresh } from '@/hooks/useTokenRefresh';
@@ -62,6 +62,7 @@ const AiChatPanel = lazy(() => import('@/components/chat/AiChatPanel').then(m =>
  */
 function useMenuItems(isCollapsed: boolean = false): ItemType[] {
   const isAdmin = useIsAdmin();
+  const currentUser = useCurrentUser();
   const canManageProjects = useCanManageProjects();
   const { t } = useTranslation();
   const { resolvedTheme } = useThemeStore();
@@ -139,12 +140,15 @@ function useMenuItems(isCollapsed: boolean = false): ItemType[] {
     });
   }
 
-  // Invoices - visible to all roles (developers see only their own)
-  timeItems.push({
-    key: '/time/invoices',
-    icon: <DollarOutlined />,
-    label: <Link to="/time/invoices">{t('nav.invoices')}</Link>,
-  });
+  // Invoices: admins see all, managers their team's, developers their own (A4).
+  // Viewers have none, so the entry is hidden for them.
+  if (currentUser?.role !== 'viewer') {
+    timeItems.push({
+      key: '/time/invoices',
+      icon: <DollarOutlined />,
+      label: <Link to="/time/invoices">{t('nav.invoices')}</Link>,
+    });
+  }
 
   items.push({
     key: 'time-label',
