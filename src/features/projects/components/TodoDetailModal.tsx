@@ -413,6 +413,8 @@ export function TodoDetailModal({
             </Text>
           ) : (
             <Select
+              showSearch
+              optionFilterProp="label"
               size="small"
               value={todo.assignee?.id}
               style={{ width: '100%' }}

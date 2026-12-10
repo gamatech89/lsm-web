@@ -332,6 +332,8 @@ export function FinancialReportsPage() {
             ]}
           />
           <Select
+            showSearch
+            optionFilterProp="label"
             placeholder="All Projects"
             style={{ width: 200 }}
             allowClear
@@ -340,6 +342,8 @@ export function FinancialReportsPage() {
             options={projects?.map((p: Project) => ({ label: p.name, value: p.id })) || []}
           />
           <Select
+            showSearch
+            optionFilterProp="label"
             placeholder="All Developers"
             style={{ width: 200 }}
             allowClear

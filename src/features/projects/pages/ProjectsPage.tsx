@@ -195,7 +195,9 @@ export function ProjectsPage() {
       options={(filterOptions?.tags ?? []).map((tag: any) => ({
         label: <Tag color={tag.color || 'default'}>{tag.name}</Tag>,
         value: tag.slug,
+        name: tag.name,
       }))}
+      optionFilterProp="name" // T9: the label is a badge, so search by the plain name
       placeholder="Tags"
       allowClear
     />
@@ -736,6 +738,8 @@ export function ProjectsPage() {
                 />
                 {filterOptions?.managers && (
                   <Select
+                    showSearch
+                    optionFilterProp="label"
                     value={filters.manager_id}
                     onChange={(value) => setFilters(f => ({ ...f, manager_id: value, page: 1 }))}
                     options={[
@@ -748,6 +752,8 @@ export function ProjectsPage() {
                 )}
                 {filterOptions?.developers && (
                   <Select
+                    showSearch
+                    optionFilterProp="label"
                     value={filters.developer_id}
                     onChange={(value) => setFilters(f => ({ ...f, developer_id: value, page: 1 }))}
                     options={[
@@ -809,6 +815,8 @@ export function ProjectsPage() {
               />
               {filterOptions?.managers && (
                 <Select
+                  showSearch
+                  optionFilterProp="label"
                   style={{ width: 150 }}
                   value={filters.manager_id}
                   onChange={(value) => setFilters(f => ({ ...f, manager_id: value, page: 1 }))}
@@ -822,6 +830,8 @@ export function ProjectsPage() {
               )}
               {filterOptions?.developers && (
                 <Select
+                  showSearch
+                  optionFilterProp="label"
                   style={{ width: 150 }}
                   value={filters.developer_id}
                   onChange={(value) => setFilters(f => ({ ...f, developer_id: value, page: 1 }))}
