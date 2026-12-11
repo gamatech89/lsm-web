@@ -1,5 +1,5 @@
 import { useMemo, useState, Suspense, lazy } from 'react';
-import { Row, Col, Typography, Card, Space, Tag, Avatar, Table, Radio, Button, App, Alert } from 'antd';
+import { Row, Col, type ColProps, Typography, Card, Space, Tag, Avatar, Table, Radio, Button, App, Alert } from 'antd';
 import {
   SafetyOutlined,
   AlertOutlined,
@@ -13,6 +13,7 @@ import {
   FolderOutlined,
   EditOutlined,
   DeleteOutlined,
+  DisconnectOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/stores/auth';
@@ -27,6 +28,9 @@ import type { AvailabilityLog } from '@/lib/availability-api';
 const SetAvailabilityModal = lazy(() => import('@/features/team/components/SetAvailabilityModal').then(m => ({ default: m.SetAvailabilityModal })));
 
 const { Title, Text } = Typography;
+
+// T2: five stat cards: five per row on wide screens, three on medium, two on phones.
+const STAT_COL: ColProps = { xs: 12, md: 8, xl: { flex: '20%' }, style: { minWidth: 0 } }; // minWidth 0: one wide card must not push the fifth onto a new row
 
 const BRAND = {
   purple: '#7C3AED',
@@ -344,7 +348,7 @@ export function AdminDashboard() {
       )}
       {!isDashboardError && (
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={12} sm={12} md={12} lg={6}>
+        <Col {...STAT_COL}>
           <GlassStatCard
             title={t('dashboard.stats.openTodos')}
             value={stats.open_todos || 0}
@@ -354,7 +358,7 @@ export function AdminDashboard() {
             onClick={() => navigate('/projects')}
           />
         </Col>
-        <Col xs={12} sm={12} md={12} lg={6}>
+        <Col {...STAT_COL}>
           <GlassStatCard
             title={t('dashboard.stats.supportTickets')}
             value={stats.open_tickets || 0}
@@ -364,7 +368,7 @@ export function AdminDashboard() {
             onClick={() => navigate('/support')}
           />
         </Col>
-        <Col xs={12} sm={12} md={12} lg={6}>
+        <Col {...STAT_COL}>
           <GlassStatCard
             title={t('dashboard.stats.atRisk')}
             value={stats.at_risk}
@@ -374,14 +378,28 @@ export function AdminDashboard() {
             onClick={() => navigate('/projects?security=compromised')} // T3: the list has no status filter; at risk = compromised
           />
         </Col>
-        <Col xs={12} sm={12} md={12} lg={6}>
+        {/* T2: "Down" and "Hacked" are different problems for different people
+            (hosting vs. security cleanup), so each has its own clickable card. */}
+        <Col {...STAT_COL}>
           <GlassStatCard
-            title={t('dashboard.stats.hackedDown')}
-            value={(stats.hacked || 0) + (stats.offline || 0)}
+            title={t('dashboard.stats.down')}
+            value={stats.offline || 0}
+            icon={<DisconnectOutlined />}
+            color="#ef4444"
+            trend={(stats.offline || 0) > 0 ? 'down' : 'neutral'}
+            trendValue={(stats.offline || 0) > 0 ? t('dashboard.suffixes.criticalAlert') : t('dashboard.suffixes.allClear')}
+            onClick={() => navigate('/projects?health=down_error')}
+          />
+        </Col>
+        <Col {...STAT_COL}>
+          <GlassStatCard
+            title={t('dashboard.stats.hacked')}
+            value={stats.hacked || 0}
             icon={<SafetyOutlined />}
             color="#ef4444"
-            trend={(stats.hacked || 0) + (stats.offline || 0) > 0 ? 'down' : 'neutral'}
-            trendValue={(stats.hacked || 0) + (stats.offline || 0) > 0 ? t('dashboard.suffixes.criticalAlert') : t('dashboard.suffixes.allClear')}
+            trend={(stats.hacked || 0) > 0 ? 'down' : 'neutral'}
+            trendValue={(stats.hacked || 0) > 0 ? t('dashboard.suffixes.criticalAlert') : t('dashboard.suffixes.allClear')}
+            onClick={() => navigate('/projects?security=hacked')}
           />
         </Col>
       </Row>

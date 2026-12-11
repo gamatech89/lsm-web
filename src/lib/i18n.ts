@@ -151,8 +151,9 @@ const resources = {
           supportTickets: 'Support Tickets',
           atRisk: 'At Risk',
           hackedDown: 'Hacked / Down',
+          down: 'Down',
+          hacked: 'Hacked',
           pendingApprovals: 'Pending Approvals',
-          hacked: 'Compromised',
         },
         suffixes: {
           tasks: 'Tasks',
@@ -1681,8 +1682,9 @@ const resources = {
           supportTickets: 'Support-Tickets',
           atRisk: 'Gefährdet',
           hackedDown: 'Gehackt / Offline',
+          down: 'Offline',
+          hacked: 'Gehackt',
           pendingApprovals: 'Ausstehende Genehmigungen',
-          hacked: 'Kompromittiert',
         },
         suffixes: {
           tasks: 'Aufgaben',

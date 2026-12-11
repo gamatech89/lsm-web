@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { Row, Col, Typography, Card, Space, Tag, Avatar } from 'antd';
+import { Row, Col, type ColProps, Typography, Card, Space, Tag, Avatar } from 'antd';
 import {
   WarningOutlined,
   ProjectOutlined,
   TeamOutlined,
   SafetyOutlined,
+  DisconnectOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/stores/auth';
@@ -16,6 +17,9 @@ import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 
 const { Title, Text } = Typography;
+
+// T2: five stat cards: five per row on wide screens, three on medium, two on phones.
+const STAT_COL: ColProps = { xs: 12, md: 8, xl: { flex: '20%' }, style: { minWidth: 0 } }; // minWidth 0: one wide card must not push the fifth onto a new row
 
 export function ManagerDashboard() {
   const { t } = useTranslation();
@@ -117,7 +121,7 @@ export function ManagerDashboard() {
 
       <Row gutter={[24, 24]}>
         {/* Top Row: Key Metrics */}
-        <Col xs={12} lg={6}>
+        <Col {...STAT_COL}>
           <GlassStatCard
             title={t('dashboard.managedProjects')}
             value={projects?.length || 0}
@@ -126,7 +130,7 @@ export function ManagerDashboard() {
             trend="neutral"
           />
         </Col>
-        <Col xs={12} lg={6}>
+        <Col {...STAT_COL}>
            <GlassStatCard
             title={t('dashboard.projectsAtRisk')}
             value={stats.at_risk}
@@ -137,7 +141,7 @@ export function ManagerDashboard() {
             onClick={() => navigate('/projects?security=compromised')} // T3: the list has no status filter; at risk = compromised
           />
         </Col>
-         <Col xs={12} lg={6}>
+        <Col {...STAT_COL}>
            <GlassStatCard
             title={t('dashboard.teamAvailability')}
             value={`${teamAvailability.filter(m => m.status === 'online').length}/${teamAvailability.length}`}
@@ -146,14 +150,28 @@ export function ManagerDashboard() {
             suffix={t('dashboard.onlineSuffix')}
           />
         </Col>
-         <Col xs={12} lg={6}>
-           <GlassStatCard
-            title={t('dashboard.stats.hackedDown')}
-            value={(stats.hacked || 0) + (stats.offline || 0)}
+        {/* T2: "Down" and "Hacked" are different problems for different people
+            (hosting vs. security cleanup), so each has its own clickable card. */}
+        <Col {...STAT_COL}>
+          <GlassStatCard
+            title={t('dashboard.stats.down')}
+            value={stats.offline || 0}
+            icon={<DisconnectOutlined />}
+            color="#ef4444"
+            trend={(stats.offline || 0) > 0 ? 'down' : 'neutral'}
+            trendValue={(stats.offline || 0) > 0 ? t('dashboard.criticalSuffix') : ''}
+            onClick={() => navigate('/projects?health=down_error')}
+          />
+        </Col>
+        <Col {...STAT_COL}>
+          <GlassStatCard
+            title={t('dashboard.stats.hacked')}
+            value={stats.hacked || 0}
             icon={<SafetyOutlined />}
             color="#ef4444"
-            trend="down"
-            trendValue={t('dashboard.criticalSuffix')}
+            trend={(stats.hacked || 0) > 0 ? 'down' : 'neutral'}
+            trendValue={(stats.hacked || 0) > 0 ? t('dashboard.criticalSuffix') : ''}
+            onClick={() => navigate('/projects?security=hacked')}
           />
         </Col>
 
