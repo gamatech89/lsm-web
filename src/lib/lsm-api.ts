@@ -132,6 +132,8 @@ export interface HardeningStatus {
   pause_overdue: boolean;
   archive_attachments: number;
   last_result: HardeningLastResult | null;
+  /** Plugin 2.11+: keep the blocks when the plugin is removed (offboarding). Missing on older plugins. */
+  keep_on_removal?: boolean;
 }
 
 /** Per user and project, straight from the API's Gate. Never derived from the role client-side. */
@@ -596,6 +598,16 @@ export function createLsmApi(client: AxiosInstance) {
       client.post<HardeningActionResponse>(
         `${basePath(projectId)}/hardening/resume`,
         {},
+        { timeout: 130000 }
+      ),
+
+    /**
+     * Offboarding (plugin 2.11+): keep the .htaccess protection when the plugin is removed
+     */
+    setHardeningKeepOnRemoval: (projectId: number, keep: boolean) =>
+      client.post<HardeningActionResponse>(
+        `${basePath(projectId)}/hardening/keep-on-removal`,
+        { keep },
         { timeout: 130000 }
       ),
 

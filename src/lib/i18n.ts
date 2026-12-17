@@ -412,6 +412,15 @@ const resources = {
               okText: 'Pause',
             },
           },
+          keepOnRemoval: {
+            label: 'Keep the protection when the plugin is removed',
+            description: 'For offboarding: when the LSM plugin is deactivated or deleted, these rules stay in the .htaccess files instead of being removed with it.',
+            confirmTitle: 'Keep the protection after removal?',
+            confirmContent: 'The rules stay on the site after the plugin is gone. The archive rule then keeps blocking .wpress, .zip and .sql downloads (for example All-in-One WP Migration backups), and without the plugin there is no pause button — the client would have to remove the rule from wp-content/.htaccess themselves.',
+            okText: 'Keep after removal',
+            toastOn: 'The protection stays when the plugin is removed',
+            toastOff: 'The protection is removed together with the plugin',
+          },
           toasts: {
             enabled: '“{{rule}}” is on — applied and verified',
             disabled: '“{{rule}}” is off',
@@ -1942,6 +1951,15 @@ const resources = {
               content: 'Backups unter wp-content sind {{minutes}} Minuten lang öffentlich herunterladbar. Danach kommt die Regel von selbst zurück. Ein Download, der unterbrochen und erst danach fortgesetzt wird, schlägt fehl.',
               okText: 'Pausieren',
             },
+          },
+          keepOnRemoval: {
+            label: 'Schutz beim Entfernen des Plugins behalten',
+            description: 'Für das Offboarding: Wird das LSM-Plugin deaktiviert oder gelöscht, bleiben diese Regeln in den .htaccess-Dateien, statt mit ihm entfernt zu werden.',
+            confirmTitle: 'Schutz nach dem Entfernen behalten?',
+            confirmContent: 'Die Regeln bleiben auf der Seite, auch wenn das Plugin weg ist. Die Archiv-Regel sperrt dann weiter .wpress-, .zip- und .sql-Downloads (z. B. All-in-One-WP-Migration-Backups), und ohne Plugin gibt es keine Pause-Taste — der Kunde müsste die Regel selbst aus wp-content/.htaccess entfernen.',
+            okText: 'Nach dem Entfernen behalten',
+            toastOn: 'Der Schutz bleibt beim Entfernen des Plugins',
+            toastOff: 'Der Schutz wird zusammen mit dem Plugin entfernt',
           },
           toasts: {
             enabled: '„{{rule}}“ ist an — angewendet und geprüft',
