@@ -147,6 +147,9 @@ export interface Credential {
   note: string | null;
   metadata: Record<string, unknown> | null;
 
+  /** A3: a developer without an access grant sees only title and type; everything else is null. */
+  restricted?: boolean;
+
   // Security
   has_password: boolean;
   password?: string; // Only present when revealed

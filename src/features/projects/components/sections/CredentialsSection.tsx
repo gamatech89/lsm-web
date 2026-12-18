@@ -176,7 +176,12 @@ export default function CredentialsSection({ project }: CredentialsSectionProps)
       key: 'password',
       width: 120,
       render: (_, record) =>
-        record.has_password ? (
+        // A3: no grant — say so instead of a copy button that would only fail
+        record.restricted ? (
+          <Tooltip title={t('vault.noAccessHint')}>
+            <Tag icon={<LockOutlined />} style={{ margin: 0 }}>{t('vault.noAccess')}</Tag>
+          </Tooltip>
+        ) : record.has_password ? (
           <Button
             size="small"
             icon={<CopyOutlined />}
