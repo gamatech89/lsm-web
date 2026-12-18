@@ -30,7 +30,7 @@ import {
 import { useThemeStore } from '@/stores/theme';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, apiClient } from '@/lib/api';
-import { getBlobApiErrorMessage } from '@/lib/apiError';
+import { getApiErrorMessage, getBlobApiErrorMessage } from '@/lib/apiError';
 import { queryKeys } from '@/lib/queryKeys';
 import CheckPagesCard from '@/features/projects/components/CheckPagesCard';
 
@@ -60,8 +60,10 @@ interface NotificationPreferences {
   };
 }
 
+// Shown when a project has no saved settings. Email is off then: that is what the server does
+// (N1), so the page must not claim email alerts are on.
 const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
-  email_alerts_enabled: true,
+  email_alerts_enabled: false,
   alert_email: '',
   triggers: {
     site_down: { enabled: true, email: true },
@@ -141,13 +143,15 @@ export default function SettingsSection({ project }: SettingsSectionProps) {
   });
 
   const saveNotifPrefsMutation = useMutation({
-    mutationFn: () => 
-      api.projects.update(project.id, { notification_preferences: notifPrefs as any }),
+    // Takes the settings to save: the switch below must save the value just clicked,
+    // not the state from before the click (N1).
+    mutationFn: (prefs?: NotificationPreferences) =>
+      api.projects.update(project.id, { notification_preferences: (prefs ?? notifPrefs) as any }),
     onSuccess: () => {
       message.success('Notification preferences saved!');
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
     },
-    onError: () => message.error('Failed to save notification preferences'),
+    onError: (error) => message.error(getApiErrorMessage(error, 'Failed to save notification preferences')),
   });
 
   // Download Plugin
@@ -178,7 +182,7 @@ export default function SettingsSection({ project }: SettingsSectionProps) {
       { [field]: checked },
       {
         onSuccess: () => message.success(`${field.replace(/_/g, ' ')} ${checked ? 'enabled' : 'disabled'}`),
-        onError: () => message.error('Failed to update setting'),
+        onError: (error) => message.error(getApiErrorMessage(error, 'Failed to update setting')),
       }
     );
   };
@@ -337,7 +341,7 @@ export default function SettingsSection({ project }: SettingsSectionProps) {
                 onChange={(checked) => {
                   const updated = { ...notifPrefs, email_alerts_enabled: checked };
                   setNotifPrefs(updated);
-                  saveNotifPrefsMutation.mutate();
+                  saveNotifPrefsMutation.mutate(updated);
                 }}
               />
             </div>
@@ -353,7 +357,7 @@ export default function SettingsSection({ project }: SettingsSectionProps) {
                   type="primary"
                   icon={<SaveOutlined />}
                   loading={saveNotifPrefsMutation.isPending}
-                  onClick={() => saveNotifPrefsMutation.mutate()}
+                  onClick={() => saveNotifPrefsMutation.mutate(undefined)}
                 >
                   Save
                 </Button>
