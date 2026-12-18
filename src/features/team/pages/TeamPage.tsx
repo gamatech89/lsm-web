@@ -545,6 +545,8 @@ export function TeamPage() {
           {tags && tags.length > 0 && (
             <Col xs={24} sm={12} md={6}>
               <Select
+                showSearch
+                optionFilterProp="label"
                 style={{ width: '100%' }}
                 value={tagFilter || undefined}
                 onChange={(value) => setTagFilter(value || undefined)}
@@ -679,6 +681,7 @@ export function TeamPage() {
               <Select
                 mode="multiple"
                 options={tags.map((tag: any) => ({ label: tag.name, value: tag.id }))}
+                optionFilterProp="label" // T4: search by tag name, not id
                 placeholder={t('team.form.selectTags')}
                 allowClear
               />

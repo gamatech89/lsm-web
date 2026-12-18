@@ -84,8 +84,20 @@ export function HardeningCard({ project }: HardeningCardProps) {
   // content once and would not follow a Select's state.
   const [pauseMinutes, setPauseMinutes] = useState<HardeningPauseMinutes>(60);
 
-  const { query, can, setRule, pause, resume, pendingRule, isPausing, isResuming, isBusy } =
+  const { query, can, setRule, pause, resume, setKeepOnRemoval, isSavingKeep, pendingRule, isPausing, isResuming, isBusy } =
     useHardening(project.id, hasLsmConnection);
+
+  // Offboarding: switching it on keeps the deny rules after we remove the plugin —
+  // including the archive rule, which then blocks .wpress downloads with no pause
+  // button left. Say so before it is on; switching it off needs no confirmation.
+  const confirmKeepOnRemoval = () => {
+    modal.confirm({
+      title: t('projects.hardening.keepOnRemoval.confirmTitle'),
+      content: <Text>{t('projects.hardening.keepOnRemoval.confirmContent')}</Text>,
+      okText: t('projects.hardening.keepOnRemoval.okText'),
+      onOk: () => setKeepOnRemoval(true),
+    });
+  };
   const { data, isLoading, isError, refetch } = query;
   const status = data?.status ?? null;
 
@@ -389,6 +401,38 @@ export function HardeningCard({ project }: HardeningCardProps) {
             );
           })}
         </div>
+        {/* Offboarding (plugin 2.11+); older plugins do not report the field, so no row. */}
+        {typeof status.keep_on_removal === 'boolean' && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 12,
+              padding: '16px 0 4px',
+              borderTop: `1px solid ${isDark ? '#334155' : '#e2e8f0'}`,
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 240 }}>
+              <Text strong>{t('projects.hardening.keepOnRemoval.label')}</Text>
+              <div>
+                <Text type="secondary" style={{ fontSize: 13 }}>
+                  {t('projects.hardening.keepOnRemoval.description')}
+                </Text>
+              </div>
+            </div>
+            <Explained reason={can.enable ? undefined : t('projects.hardening.noPermission.enable')}>
+              <Switch
+                checked={status.keep_on_removal}
+                loading={isSavingKeep}
+                disabled={!can.enable || (isBusy && !isSavingKeep)}
+                aria-label={t('projects.hardening.keepOnRemoval.label')}
+                onChange={on => (on ? confirmKeepOnRemoval() : setKeepOnRemoval(false))}
+              />
+            </Explained>
+          </div>
+        )}
         {/* The one last_result reason that belongs to no rule row. */}
         {(status.last_result?.reason === 'crash_recovered' || status.last_result?.reason === 'rollback_failed') && (
           <div style={{ marginTop: 8 }}>

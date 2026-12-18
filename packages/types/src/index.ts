@@ -147,6 +147,9 @@ export interface Credential {
   note: string | null;
   metadata: Record<string, unknown> | null;
 
+  /** A3: a developer without an access grant sees only title and type; everything else is null. */
+  restricted?: boolean;
+
   // Security
   has_password: boolean;
   password?: string; // Only present when revealed
@@ -395,7 +398,8 @@ export interface ProjectFilters {
   security?: SecurityStatus | 'all';
   manager_id?: number;
   developer_id?: number;
-  tag?: string;
+  /** Tag slugs, comma-separated; a project matches if it has any of them (T7). */
+  tags?: string;
   sort_by?: 'created_at' | 'updated_at' | 'name' | 'pending_todos_count';
   sort_dir?: 'asc' | 'desc';
 }

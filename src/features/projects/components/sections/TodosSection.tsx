@@ -339,6 +339,8 @@ export default function TodosSection({ project }: TodosSectionProps) {
         <Text style={{ fontSize: 13 }}>{assignee?.name || <span style={{ color: '#94a3b8' }}>Unassigned</span>}</Text>
       ) : (
         <Select
+          showSearch
+          optionFilterProp="label"
           size="small"
           style={{ width: '100%', minWidth: 120 }}
           value={assignee?.id}

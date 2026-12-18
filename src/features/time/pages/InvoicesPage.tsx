@@ -407,6 +407,8 @@ export function InvoicesPage() {
           />
           {isManagerOrAdmin && (
             <Select
+              showSearch
+              optionFilterProp="label"
               placeholder={t('invoices.filters.allDevelopers')}
               allowClear
               style={{ width: 160 }}

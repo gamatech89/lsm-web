@@ -791,6 +791,8 @@ function TeamSection({ project, cardStyle }: { project: Project; cardStyle: Reac
             {isAddingPM && (
               <div style={{ marginBottom: 12 }}>
                 <Select
+                  showSearch
+                  optionFilterProp="label"
                   placeholder="Select manager to add"
                   style={{ width: '100%' }}
                   onChange={handleAddManager}
@@ -860,6 +862,8 @@ function TeamSection({ project, cardStyle }: { project: Project; cardStyle: Reac
             {isAddingDeveloper && (
               <div style={{ marginBottom: 12 }}>
                 <Select
+                  showSearch
+                  optionFilterProp="label"
                   placeholder="Select developer to add"
                   style={{ width: '100%' }}
                   onChange={handleAddDeveloper}

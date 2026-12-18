@@ -147,6 +147,17 @@ export function useHardening(projectId: number, enabled: boolean) {
     onSettled: refresh,
   });
 
+  // Offboarding (plugin 2.11+): keep the blocks when the plugin is removed.
+  const keepMutation = useMutation({
+    mutationFn: (keep: boolean) => api.lsm.setHardeningKeepOnRemoval(projectId, keep).then(unwrap),
+    onSuccess: (body, keep) => {
+      message.success(t(keep ? 'projects.hardening.keepOnRemoval.toastOn' : 'projects.hardening.keepOnRemoval.toastOff'));
+      showWarnings(body.warnings);
+    },
+    onError,
+    onSettled: refresh,
+  });
+
   // The confirm dialogs hand these straight to antd's onOk. They must not
   // reject: the failure is already toasted above, and a rejected onOk would
   // keep the dialog open over a card that has just refreshed.
@@ -162,11 +173,13 @@ export function useHardening(projectId: number, enabled: boolean) {
     setRule: (rule: HardeningRuleKey, on: boolean) => settle(ruleMutation.mutateAsync({ rule, enabled: on })),
     pause: (minutes: HardeningPauseMinutes) => settle(pauseMutation.mutateAsync(minutes)),
     resume: () => settle(resumeMutation.mutateAsync()),
+    setKeepOnRemoval: (keep: boolean) => settle(keepMutation.mutateAsync(keep)),
+    isSavingKeep: keepMutation.isPending,
     /** The rule whose row shows a spinner right now, if any. */
     pendingRule: ruleMutation.isPending ? ruleMutation.variables?.rule ?? null : null,
     isPausing: pauseMutation.isPending,
     isResuming: resumeMutation.isPending,
     /** One write at a time — the plugin answers `busy` to a second one anyway. */
-    isBusy: ruleMutation.isPending || pauseMutation.isPending || resumeMutation.isPending,
+    isBusy: ruleMutation.isPending || pauseMutation.isPending || resumeMutation.isPending || keepMutation.isPending,
   };
 }
