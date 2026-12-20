@@ -17,6 +17,7 @@ import { DashboardPage } from './features/dashboard/pages/DashboardPage';
 import { ProjectsPage } from './features/projects/pages/ProjectsPage';
 import { ProjectDetailPageV2 } from './features/projects/pages/ProjectDetailPageV2';
 import { VaultPage } from './features/vault/pages/VaultPage';
+import { PluginsPage } from './features/plugins/pages/PluginsPage';
 import { TeamPage } from './features/team/pages/TeamPage';
 import { TagsPage } from './features/tags/pages/TagsPage';
 import { ProfilePage } from './features/profile/pages/ProfilePage';
@@ -86,6 +87,7 @@ export function App() {
         <Route path="projects/:id" element={<ProjectDetailPageV2 />} />
         <Route path="projects/:projectId/reports" element={<MaintenanceReportsPage />} />
         <Route path="vault" element={<VaultPage />} />
+        <Route path="plugins" element={<PluginsPage />} />
         <Route path="library" element={<LibraryResourcesPage />} />
         <Route path="support" element={<SupportPage />} />
         <Route path="team" element={<TeamPage />} />

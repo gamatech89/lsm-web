@@ -128,6 +128,12 @@ export const queryKeys = {
       ['support-tickets', 'detail', id == null ? null : n(id)] as const,
   },
 
+  plugins: {
+    all: () => ['plugins'] as const,
+    overview: () => ['plugins', 'overview'] as const,
+    sites: (slug: string) => ['plugins', 'sites', slug] as const,
+  },
+
   vault: {
     all: () => ['vault'] as const,
     list: (filters?: Filters) => ['vault', 'list', filters ?? {}] as const,

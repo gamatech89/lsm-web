@@ -37,6 +37,7 @@ import {
   FolderOpenOutlined,
   SettingOutlined,
   SafetyCertificateOutlined,
+  AppstoreOutlined,
 } from '@ant-design/icons';
 import type { ItemType } from 'antd/es/menu/interface';
 import type { MenuProps } from 'antd';
@@ -105,6 +106,12 @@ function useMenuItems(isCollapsed: boolean = false): ItemType[] {
           icon: <FolderOpenOutlined />,
           label: <Link to="/library">{t('nav.library')}</Link>,
         },
+        // Plugins overview (R1) - only for PM/Admin
+        ...(canManageProjects ? [{
+          key: '/plugins',
+          icon: <AppstoreOutlined />,
+          label: <Link to="/plugins">{t('nav.plugins')}</Link>,
+        }] : []),
         // Support Tickets - only for PM/Admin
         ...(canManageProjects ? [{
           key: '/support',

@@ -27,6 +27,7 @@ import {
 import { createAvailabilityApi } from './availability-api';
 import { createSiteReviewsApi } from './site-reviews-api';
 import { createLsmApi } from './lsm-api';
+import { createPluginsApi } from './plugins-api';
 import { createSupportTicketsApi } from './support-tickets-api';
 import { createBackupsApi } from './backups-api';
 import { createPhpErrorsApi } from './php-errors-api';
@@ -68,6 +69,7 @@ export const api = {
   availability: createAvailabilityApi(client),
   resources: createResourcesApi(client),
   lsm: createLsmApi(client),
+  plugins: createPluginsApi(client),
   supportTickets: createSupportTicketsApi(client),
   backups: createBackupsApi(client),
   phpErrors: createPhpErrorsApi(client),
