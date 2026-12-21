@@ -4,6 +4,7 @@
  */
 
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Modal,
   Form,
@@ -44,9 +45,20 @@ const securityStatusOptions = [
 
 export function ProjectFormModal({ open, onClose, project }: ProjectFormModalProps) {
   const { message } = App.useApp();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [form] = Form.useForm();
   const isEditMode = !!project;
+
+  // Every project needs an LP or a WV number (Miroslav, 18 Dec); the API checks the same.
+  const oneNumberRule = ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => ({
+    validator() {
+      const filled = (v: unknown) => typeof v === 'string' ? v.trim() !== '' : v != null;
+      return filled(getFieldValue('project_external_id')) || filled(getFieldValue('maintenance_id'))
+        ? Promise.resolve()
+        : Promise.reject(new Error(t('projects.form.numberRequired')));
+    },
+  });
 
   // Fetch users for manager/developer dropdowns
   const { data: users } = useQuery({
@@ -201,7 +213,9 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
             <Form.Item
               name="project_external_id"
               label="External ID"
-              tooltip="External project identifier (e.g., LP10001)"
+              tooltip="LP number of the development project (e.g., LP10001). LP or WV number is required."
+              dependencies={['maintenance_id']}
+              rules={[oneNumberRule]}
             >
               <Input placeholder="LP10001" />
             </Form.Item>
@@ -210,9 +224,11 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
             <Form.Item
               name="maintenance_id"
               label="Maintenance ID"
-              tooltip="Maintenance contract identifier"
+              tooltip="WV number of the maintenance contract (e.g., WV10255). LP or WV number is required."
+              dependencies={['project_external_id']}
+              rules={[oneNumberRule]}
             >
-              <Input placeholder="M-2025-001" />
+              <Input placeholder="WV10255" />
             </Form.Item>
           </Col>
         </Row>
