@@ -49,10 +49,17 @@ export function createLibraryResourcesApi(client: AxiosInstance) {
     /**
      * Update a library resource
      */
-    update: (id: number, data: FormData | Record<string, any>) =>
-      client.put<{ data: LibraryResource }>(`/library-resources/${id}`, data, {
-        headers: data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {},
-      }),
+    update: (id: number, data: FormData | Record<string, any>) => {
+      // U8: PHP does not parse a multipart body on PUT, so the API saw an empty
+      // request and saved nothing. Send multipart as POST with _method=PUT.
+      if (data instanceof FormData) {
+        data.set('_method', 'PUT');
+        return client.post<{ data: LibraryResource }>(`/library-resources/${id}`, data, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+      }
+      return client.put<{ data: LibraryResource }>(`/library-resources/${id}`, data);
+    },
 
     /**
      * Delete a library resource

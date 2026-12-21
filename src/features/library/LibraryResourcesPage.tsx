@@ -124,8 +124,14 @@ export default function LibraryResourcesPage() {
     const formData = new FormData();
     formData.append('title', values.title);
     formData.append('type', resourceType);
-    if (values.category) formData.append('category', values.category);
-    if (values.notes) formData.append('notes', values.notes);
+    if (editingResource) {
+      // U8: send category and notes even when emptied, so clearing them is saved
+      formData.append('category', values.category ?? '');
+      formData.append('notes', values.notes ?? '');
+    } else {
+      if (values.category) formData.append('category', values.category);
+      if (values.notes) formData.append('notes', values.notes);
+    }
 
     if (editingResource) {
       if (resourceType === 'link') {
