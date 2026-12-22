@@ -95,14 +95,17 @@ export function PageHeader({
     );
   }
 
+  // The title keeps a minimum width; tags wrap onto further lines and the actions
+  // move below when space runs out. Before, tags and actions could not give way,
+  // so with several project tags the title shrank to one letter per line.
   return (
-    <div style={{ ...containerStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+    <div style={{ ...containerStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px 16px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px 12px', minWidth: 0, flex: '1 1 480px', flexWrap: 'wrap' }}>
         {prefix}
-        {titleNode}
-        {tags && <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>{tags}</div>}
+        <div style={{ minWidth: 180, maxWidth: '100%', flex: '0 1 auto' }}>{titleNode}</div>
+        {tags && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', minWidth: 0 }}>{tags}</div>}
       </div>
-      <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+      <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
         {primaryAction}
         {actions}
       </div>
