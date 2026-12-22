@@ -160,6 +160,7 @@ export function TeamPage() {
     onSuccess: () => {
       message.success(t('team.messages.created'));
       queryClient.invalidateQueries({ queryKey: queryKeys.team.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.projects.filterOptions() }); // T12: people in the project form
       queryClient.invalidateQueries({ queryKey: queryKeys.availability.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.all() });
@@ -187,6 +188,7 @@ export function TeamPage() {
     onSuccess: () => {
       message.success(t('team.messages.updated'));
       queryClient.invalidateQueries({ queryKey: queryKeys.team.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.projects.filterOptions() }); // T12: people in the project form
       queryClient.invalidateQueries({ queryKey: queryKeys.availability.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.all() });
@@ -214,6 +216,7 @@ export function TeamPage() {
     onSuccess: () => {
       message.success(t('team.messages.deleted'));
       queryClient.invalidateQueries({ queryKey: queryKeys.team.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.projects.filterOptions() }); // T12: people in the project form
       queryClient.invalidateQueries({ queryKey: queryKeys.availability.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.all() });

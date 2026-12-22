@@ -60,11 +60,13 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
     },
   });
 
-  // Fetch users for manager/developer dropdowns
-  const { data: users } = useQuery({
-    queryKey: queryKeys.team.all(),
-    queryFn: () => api.team.list({}).then(r => r.data.data),
-    staleTime: 1000 * 60 * 5,
+  // People for the manager/developer dropdowns. T12: from the project filter options,
+  // which the whole team may read; /team is user management (admins and managers only),
+  // so for a developer with the admin flag both lists stayed empty.
+  const { data: people } = useQuery({
+    queryKey: queryKeys.projects.filterOptions(),
+    queryFn: () => api.projects.getFilterOptions().then(r => r.data.data),
+    staleTime: 1000 * 60 * 10,
   });
 
   // Fetch tags
@@ -145,13 +147,9 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
     }
   };
 
-  const managerOptions = users
-    ?.filter(u => u.role === 'manager' || u.role === 'admin')
-    .map(u => ({ label: u.name, value: u.id })) || [];
-    
-  const developerOptions = users
-    ?.filter(u => u.role === 'developer')
-    .map(u => ({ label: u.name, value: u.id })) || [];
+  const managerOptions = people?.managers.map(u => ({ label: u.name, value: u.id })) || [];
+
+  const developerOptions = people?.developers.map(u => ({ label: u.name, value: u.id })) || [];
 
   const tagOptions = tags?.map(t => ({ label: t.name, value: t.id })) || [];
 
