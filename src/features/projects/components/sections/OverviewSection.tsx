@@ -657,6 +657,9 @@ function TeamSection({ project, cardStyle }: { project: Project; cardStyle: Reac
   const queryClient = useQueryClient();
   const [isAddingDeveloper, setIsAddingDeveloper] = useState(false);
   const [isAddingPM, setIsAddingPM] = useState(false);
+  // T5: pick several people, then save them together (one request instead of one per person)
+  const [pendingDevelopers, setPendingDevelopers] = useState<number[]>([]);
+  const [pendingManagers, setPendingManagers] = useState<number[]>([]);
 
   // Fetch availability logs to show absence indicators
   const { data: availabilityLogs } = useQuery({
@@ -717,9 +720,11 @@ function TeamSection({ project, cardStyle }: { project: Project; cardStyle: Reac
     (m: any) => !currentManagerIds.includes(m.id)
   );
 
-  const handleAddDeveloper = (developerId: number) => {
-    const newDeveloperIds = [...currentDeveloperIds, developerId];
-    updateDevelopersMutation.mutate(newDeveloperIds);
+  const handleAddDevelopers = () => {
+    if (pendingDevelopers.length === 0) return;
+    updateDevelopersMutation.mutate([...currentDeveloperIds, ...pendingDevelopers], {
+      onSuccess: () => setPendingDevelopers([]),
+    });
   };
 
   const handleRemoveDeveloper = (developerId: number) => {
@@ -727,9 +732,11 @@ function TeamSection({ project, cardStyle }: { project: Project; cardStyle: Reac
     updateDevelopersMutation.mutate(newDeveloperIds);
   };
 
-  const handleAddManager = (managerId: number) => {
-    const newManagerIds = [...currentManagerIds, managerId];
-    updateManagersMutation.mutate(newManagerIds);
+  const handleAddManagers = () => {
+    if (pendingManagers.length === 0) return;
+    updateManagersMutation.mutate([...currentManagerIds, ...pendingManagers], {
+      onSuccess: () => setPendingManagers([]),
+    });
   };
 
   const handleRemoveManager = (managerId: number) => {
@@ -791,19 +798,35 @@ function TeamSection({ project, cardStyle }: { project: Project; cardStyle: Reac
             {isAddingPM && (
               <div style={{ marginBottom: 12 }}>
                 <Select
+                  mode="multiple"
                   showSearch
                   optionFilterProp="label"
-                  placeholder="Select manager to add"
+                  placeholder="Select managers to add"
                   style={{ width: '100%' }}
-                  onChange={handleAddManager}
-                  loading={updateManagersMutation.isPending}
+                  value={pendingManagers}
+                  onChange={(ids: number[]) => setPendingManagers(ids)}
+                  disabled={updateManagersMutation.isPending}
                   options={unassignedManagers.map((m: any) => ({
                     label: m.name,
                     value: m.id,
                   }))}
                   autoFocus
-                  onBlur={() => setIsAddingPM(false)}
+                  defaultOpen
                 />
+                <Space style={{ marginTop: 8 }}>
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={handleAddManagers}
+                    disabled={pendingManagers.length === 0}
+                    loading={updateManagersMutation.isPending}
+                  >
+                    Add{pendingManagers.length > 0 ? ` (${pendingManagers.length})` : ''}
+                  </Button>
+                  <Button size="small" onClick={() => { setIsAddingPM(false); setPendingManagers([]); }} disabled={updateManagersMutation.isPending}>
+                    Cancel
+                  </Button>
+                </Space>
               </div>
             )}
             
@@ -862,19 +885,35 @@ function TeamSection({ project, cardStyle }: { project: Project; cardStyle: Reac
             {isAddingDeveloper && (
               <div style={{ marginBottom: 12 }}>
                 <Select
+                  mode="multiple"
                   showSearch
                   optionFilterProp="label"
-                  placeholder="Select developer to add"
+                  placeholder="Select developers to add"
                   style={{ width: '100%' }}
-                  onChange={handleAddDeveloper}
-                  loading={updateDevelopersMutation.isPending}
+                  value={pendingDevelopers}
+                  onChange={(ids: number[]) => setPendingDevelopers(ids)}
+                  disabled={updateDevelopersMutation.isPending}
                   options={unassignedDevelopers.map((dev: any) => ({
                     label: dev.name,
                     value: dev.id,
                   }))}
                   autoFocus
-                  onBlur={() => setIsAddingDeveloper(false)}
+                  defaultOpen
                 />
+                <Space style={{ marginTop: 8 }}>
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={handleAddDevelopers}
+                    disabled={pendingDevelopers.length === 0}
+                    loading={updateDevelopersMutation.isPending}
+                  >
+                    Add{pendingDevelopers.length > 0 ? ` (${pendingDevelopers.length})` : ''}
+                  </Button>
+                  <Button size="small" onClick={() => { setIsAddingDeveloper(false); setPendingDevelopers([]); }} disabled={updateDevelopersMutation.isPending}>
+                    Cancel
+                  </Button>
+                </Space>
               </div>
             )}
             
