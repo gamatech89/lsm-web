@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import type { UpdateCheck, UpdateCheckAction } from '@lsm/types';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { finishCheck, POLL_MS, startCheck } from '@/features/projects/lib/updateCheckFlow';
 
 export type CheckPhase = 'idle' | 'before' | 'updating' | 'after';
 
@@ -25,13 +26,9 @@ export const PHASE_TEXT: Record<Exclude<CheckPhase, 'idle'>, string> = {
   after: 'Checking the site after the update…',
 };
 
-const POLL_MS = 10000;
 const IDLE_POLL_MS = 60000;
-const MAX_FINISH_CALLS = 12;
 /** Checks run by other people (or the AI) are shown on the project for this long. */
 const SHOW_DAYS = 14;
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export interface CheckedUpdateOutcome<T> {
   result: T | null;
@@ -87,38 +84,10 @@ export function useCheckedUpdate(projectId: number, actions: UpdateCheckAction[]
     [queryClient, projectId],
   );
 
-  /** The record as the API has it now (after a request of ours timed out, the API may still have finished it). */
-  const latest = useCallback(
-    async (checkId: number): Promise<UpdateCheck | null> => {
-      try {
-        const list = (await api.updateChecks.list(projectId)).data.data;
-        return list.find((c) => c.id === checkId) ?? null;
-      } catch {
-        return null;
-      }
-    },
-    [projectId],
-  );
-
+  // The check calls themselves are shared with the Plugins page (R2): updateCheckFlow.ts
   const finishLoop = useCallback(
-    async (checkId: number, again = false): Promise<UpdateCheck | null> => {
-      try {
-        let check = (await api.updateChecks.finish(projectId, checkId, { again })).data.data;
-        for (let i = 1; check.status === 'running' && check.waiting && i < MAX_FINISH_CALLS; i++) {
-          await sleep(POLL_MS);
-          check = (await api.updateChecks.finish(projectId, checkId)).data.data;
-        }
-        if (check.status === 'running') {
-          // Stop waiting for the update and check what the site looks like now.
-          check = (await api.updateChecks.finish(projectId, checkId, { stop_waiting: true })).data.data;
-        }
-        return check;
-      } catch {
-        // Never leave the previous (often green) card standing: show this check as the API has it.
-        return latest(checkId);
-      }
-    },
-    [projectId, latest],
+    (checkId: number, again = false): Promise<UpdateCheck | null> => finishCheck(projectId, checkId, again),
+    [projectId],
   );
 
   const refreshHistory = useCallback(() => {
@@ -132,12 +101,8 @@ export function useCheckedUpdate(projectId: number, actions: UpdateCheckAction[]
       update: (checkId?: number) => Promise<T>,
     ): Promise<CheckedUpdateOutcome<T>> => {
       setPhase('before');
-      let checkId: number | undefined;
-      try {
-        checkId = (await api.updateChecks.start(projectId, { action, target })).data.data.id;
-      } catch {
-        checkId = undefined; // the update still runs, just without a check
-      }
+      // undefined when the check could not start: the update still runs, just without a check
+      const checkId = await startCheck(projectId, action, target);
 
       setPhase('updating');
       let result: T | null = null;

@@ -37,6 +37,8 @@ export interface PluginSite {
   update_available: boolean;
   new_version: string | null;
   synced_at: string | null;
+  /** R2: the user may run updates on this site (PMs see all projects, update their own). */
+  can_update: boolean;
 }
 
 export function createPluginsApi(client: AxiosInstance) {

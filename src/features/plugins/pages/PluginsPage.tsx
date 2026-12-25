@@ -1,20 +1,23 @@
 /**
  * Plugins overview (R1, requested by Daniel): every plugin across all sites with
- * the versions in use and the sites that have an update. Read-only; admins and PMs.
+ * the versions in use and the sites that have an update; select sites and update a
+ * plugin there with the check before and after (R2). Admins and PMs.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Alert, Card, Empty, Input, Select, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert, App, Button, Card, Empty, Input, Progress, Select, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { AppstoreOutlined, ArrowUpOutlined, SearchOutlined } from '@ant-design/icons';
+import { AppstoreOutlined, ArrowUpOutlined, DownloadOutlined, LoadingOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useCanManageProjects } from '@/stores/auth';
 import type { PluginSite, PluginSummary } from '@/lib/plugins-api';
+import { compareVersions, downloadText, RUNNING_STATES, toCsv, updatePluginOnSite } from '@/features/plugins/lib/pluginUpdates';
+import type { SiteUpdateOutcome, SiteUpdateState } from '@/features/plugins/lib/pluginUpdates';
 
 const { Title, Text } = Typography;
 const VISIBLE_VERSIONS = 4;
@@ -193,14 +196,83 @@ export function PluginsPage() {
 
 function PluginSitesTable({ plugin }: { plugin: PluginSummary }) {
   const { t } = useTranslation();
+  const { message, modal } = App.useApp();
+  const queryClient = useQueryClient();
   const [version, setVersion] = useState<string | undefined>(undefined);
+  const [olderThan, setOlderThan] = useState<string | undefined>(undefined);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [run, setRun] = useState<Record<number, SiteUpdateOutcome>>({});
+  const [running, setRunning] = useState(false);
+  const stopRef = useRef(false);
 
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.plugins.sites(plugin.slug),
     queryFn: () => api.plugins.sites(plugin.slug),
   });
 
-  const sites = useMemo(() => (data ?? []).filter(s => !version || s.version === version), [data, version]);
+  const sites = useMemo(
+    () => (data ?? []).filter(s =>
+      (!version || s.version === version) && (!olderThan || compareVersions(s.version, olderThan) < 0)),
+    [data, version, olderThan],
+  );
+
+  // Only sites that offer the update and that the user may change can be selected.
+  const canSelect = (s: PluginSite) => s.can_update && s.update_available;
+  const selectable = sites.filter(canSelect);
+  const byId = useMemo(() => new Map((data ?? []).map(s => [s.project_id, s])), [data]);
+  const done = Object.values(run).filter(o => !['queued', ...RUNNING_STATES].includes(o.state)).length;
+  const queued = Object.keys(run).length;
+
+  const startRun = () => {
+    const ids = selected.filter(id => byId.get(id) && canSelect(byId.get(id)!));
+    if (ids.length === 0) return;
+    modal.confirm({
+      title: t('plugins.update.confirmTitle', { plugin: plugin.name, count: ids.length }),
+      content: t('plugins.update.confirmText'),
+      okText: t('plugins.update.confirmOk', { count: ids.length }),
+      cancelText: t('common.cancel', 'Cancel'),
+      onOk: async () => {
+        stopRef.current = false;
+        setRunning(true);
+        setRun(Object.fromEntries(ids.map(id => [id, { state: 'queued' as SiteUpdateState }])));
+        for (const id of ids) {
+          if (stopRef.current) {
+            setRun(r => ({ ...r, [id]: { state: 'skipped' } }));
+            continue;
+          }
+          const outcome = await updatePluginOnSite(id, plugin.slug, state => setRun(r => ({ ...r, [id]: { state } })));
+          setRun(r => ({ ...r, [id]: outcome }));
+        }
+        setRunning(false);
+        setSelected([]);
+        queryClient.invalidateQueries({ queryKey: queryKeys.plugins.all() });
+        message.info(t('plugins.update.finished'));
+      },
+    });
+  };
+
+  const exportCsv = () => {
+    const header = [t('plugins.sites.site'), 'URL', t('plugins.sites.version'), t('plugins.sites.status'), t('plugins.sites.update'), t('plugins.sites.dataFrom')];
+    const rows = sites.map(s => [
+      s.project_name, s.project_url ?? '', s.version ?? '', s.active ? t('plugins.active') : t('plugins.inactive'),
+      s.update_available ? (s.new_version ?? t('plugins.sites.available')) : '', formatDate(s.synced_at),
+    ]);
+    downloadText(`plugin-${plugin.slug}-${dayjs().format('YYYY-MM-DD')}.csv`, toCsv([header, ...rows]));
+  };
+
+  const outcomeTag = (o: SiteUpdateOutcome | undefined) => {
+    if (!o) return null;
+    const colors: Partial<Record<SiteUpdateState, string>> = {
+      ok: 'green', warning: 'gold', broken: 'red', failed: 'red', check_failed: 'default', updated: 'blue', skipped: 'default', queued: 'default',
+    };
+    const label = t(`plugins.update.state.${o.state}`);
+    const tag = (
+      <Tag color={colors[o.state]} icon={RUNNING_STATES.includes(o.state) ? <LoadingOutlined /> : undefined} style={{ margin: 0 }}>
+        {label}
+      </Tag>
+    );
+    return o.message ? <Tooltip title={o.message}>{tag}</Tooltip> : tag;
+  };
 
   const columns: ColumnsType<PluginSite> = [
     {
@@ -220,6 +292,7 @@ function PluginSitesTable({ plugin }: { plugin: PluginSummary }) {
       title: t('plugins.sites.status'),
       key: 'active',
       width: 110,
+      responsive: ['md'],
       render: (_, s) => (s.active ? <Tag color="blue" style={{ margin: 0 }}>{t('plugins.active')}</Tag> : <Text type="secondary">{t('plugins.inactive')}</Text>),
     },
     {
@@ -233,34 +306,69 @@ function PluginSitesTable({ plugin }: { plugin: PluginSummary }) {
           <Text type="secondary">–</Text>
         ),
     },
+    ...(queued > 0 ? [{
+      title: t('plugins.update.result'),
+      key: 'result',
+      width: 190,
+      render: (_: unknown, s: PluginSite) => outcomeTag(run[s.project_id]) ?? <Text type="secondary">–</Text>,
+    }] : []),
     {
       title: t('plugins.sites.dataFrom'),
       key: 'synced',
       width: 150,
-      responsive: ['md'],
+      responsive: ['lg'],
       render: (_, s) => <Text type="secondary" style={{ fontSize: 12 }}>{formatDate(s.synced_at)}</Text>,
     },
   ];
 
+  const olderOptions = plugin.versions.map(v => ({ value: v.version, label: t('plugins.update.olderThan', { version: v.version }) }));
+
   return (
     <div onClick={e => e.stopPropagation()} style={{ padding: '4px 0' }}>
-      {plugin.versions.length > 1 && (
-        <Select
-          size="small"
-          allowClear
-          placeholder={t('plugins.allVersions')}
-          value={version}
-          onChange={setVersion}
-          options={plugin.versions.map(v => ({ value: v.version, label: `${v.version} (${v.sites})` }))}
-          style={{ width: 200, marginBottom: 8 }}
-        />
-      )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+        {plugin.versions.length > 1 && (
+          <>
+            <Select size="small" allowClear placeholder={t('plugins.allVersions')} value={version} onChange={setVersion}
+              options={plugin.versions.map(v => ({ value: v.version, label: `${v.version} (${v.sites})` }))} style={{ width: 170 }} />
+            <Select size="small" allowClear placeholder={t('plugins.update.olderThanPlaceholder')} value={olderThan} onChange={setOlderThan}
+              options={olderOptions} style={{ width: 190 }} />
+          </>
+        )}
+        <Button size="small" disabled={running || selectable.length === 0} onClick={() => setSelected(selectable.map(s => s.project_id))}>
+          {t('plugins.update.selectShown', { count: selectable.length })}
+        </Button>
+        <Button size="small" icon={<DownloadOutlined />} onClick={exportCsv} disabled={sites.length === 0}>
+          {t('plugins.update.export')}
+        </Button>
+        <div style={{ flex: 1 }} />
+        {running ? (
+          <Space size={8} wrap>
+            <Text type="secondary">{t('plugins.update.progress', { done, total: queued })}</Text>
+            <Button size="small" danger onClick={() => { stopRef.current = true; }} disabled={stopRef.current}>
+              {t('plugins.update.stop')}
+            </Button>
+          </Space>
+        ) : (
+          <Button size="small" type="primary" icon={<ArrowUpOutlined />} disabled={selected.length === 0} onClick={startRun}>
+            {t('plugins.update.updateSelected', { count: selected.length })}
+          </Button>
+        )}
+      </div>
+      {running && <Progress percent={queued ? Math.round((done / queued) * 100) : 0} size="small" style={{ marginBottom: 8 }} />}
       <Table<PluginSite>
         rowKey="project_id"
         size="small"
         loading={isLoading}
         columns={columns}
         dataSource={sites}
+        rowSelection={{
+          selectedRowKeys: selected,
+          onChange: keys => setSelected(keys as number[]),
+          getCheckboxProps: s => ({ disabled: running || !canSelect(s) }),
+          renderCell: (_checked, s, _i, node) => canSelect(s) ? node : (
+            <Tooltip title={!s.update_available ? t('plugins.update.noUpdate') : t('plugins.update.notYours')}>{node}</Tooltip>
+          ),
+        }}
         pagination={{ pageSize: 25, hideOnSinglePage: true, showSizeChanger: false }}
       />
     </div>
