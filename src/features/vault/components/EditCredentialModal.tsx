@@ -43,8 +43,8 @@ export function EditCredentialModal({ open, onClose, credential }: EditCredentia
 
   // Fetch Projects
   const { data: projectsData } = useQuery({
-    queryKey: queryKeys.projects.list(),
-    queryFn: () => api.projects.list().then(r => r.data.data),
+    queryKey: queryKeys.projects.options(), // U10: all visible projects, not the first page
+    queryFn: () => api.projects.options().then(r => r.data.data),
     enabled: open
   });
 

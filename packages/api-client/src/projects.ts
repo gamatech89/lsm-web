@@ -9,6 +9,7 @@ import type {
   Project,
   ProjectFilters,
   ProjectFilterOptions,
+  ProjectOption,
   CreateProjectRequest,
   UpdateProjectRequest,
   DashboardStats,
@@ -57,6 +58,10 @@ export function createProjectsApi(client: AxiosInstance) {
     /**
      * Get filter options (managers, developers, tags)
      */
+    /** U10: every project the user may see (id, name, url), for pickers; not paginated. */
+    options: () =>
+      client.get<ApiResponse<ProjectOption[]>>('/projects/options'),
+
     getFilterOptions: () =>
       client.get<ApiResponse<ProjectFilterOptions>>('/projects-filter-options'),
 

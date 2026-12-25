@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { useThemeStore } from '@/stores/theme';
-import type { Project } from '@lsm/types';
+import type { Project, ProjectOption } from '@lsm/types';
 
 const { Text } = Typography;
 
@@ -29,15 +29,15 @@ export function ProjectSelector({ currentProject }: ProjectSelectorProps) {
 
   // Fetch all projects for the dropdown
   const { data: projectsData, isLoading } = useQuery({
-    queryKey: queryKeys.projects.list(),
-    queryFn: () => api.projects.list({ per_page: 100 }).then(r => r.data.data),
+    queryKey: queryKeys.projects.options(),
+    queryFn: () => api.projects.options().then(r => r.data.data),
     staleTime: 30000,
     enabled: isOpen,
   });
 
   const projects = projectsData || [];
   const filteredProjects = projects.filter(
-    (p: Project) => p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (p: ProjectOption) => p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.url?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -111,7 +111,7 @@ export function ProjectSelector({ currentProject }: ProjectSelectorProps) {
                   <Text type="secondary">No websites found</Text>
                 </div>
               ) : (
-                filteredProjects.map((project: Project) => (
+                filteredProjects.map((project: ProjectOption) => (
                   <div
                     key={project.id}
                     onClick={() => handleSelect(project.id)}

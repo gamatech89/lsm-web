@@ -39,8 +39,8 @@ export function AddCredentialModal({ open, onClose }: AddCredentialModalProps) {
 
   // Fetch Projects for Selector
   const { data: projectsData, isLoading: isLoadingProjects } = useQuery({
-    queryKey: queryKeys.projects.list(),
-    queryFn: () => api.projects.list().then(r => r.data.data),
+    queryKey: queryKeys.projects.options(),
+    queryFn: () => api.projects.options().then(r => r.data.data),
     enabled: open
   });
 

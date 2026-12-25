@@ -424,8 +424,9 @@ export function VaultPage() {
           loading={isLoading}
           scroll={{ x: 800 }}
           pagination={{
-            current: data?.current_page || 1,
-            total: data?.total || 0,
+            // U10: the API sends Laravel's paginator, so the counts are under meta
+            current: data?.meta?.current_page ?? data?.current_page ?? 1,
+            total: data?.meta?.total ?? data?.total ?? 0,
             pageSize: filters.per_page,
             onChange: (page) => setFilters(f => ({ ...f, page })),
             showSizeChanger: !isMobile,

@@ -26,6 +26,8 @@ export const queryKeys = {
 
     detail: (id: Id) => ['projects', n(id)] as const,
     updateChecks: (id: Id) => ['projects', n(id), 'update-checks'] as const,
+    /** U10: all visible projects for pickers (own key: it used to share list() with the paginated list) */
+    options: () => ['projects', 'options'] as const,
 
     // WordPress / LSM plugin surfaces
     health: (id: Id) => ['projects', n(id), 'health'] as const,

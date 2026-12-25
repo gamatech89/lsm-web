@@ -363,6 +363,13 @@ export interface DashboardResponse {
   recent_issues: Project[];
 }
 
+/** U10: one entry of GET /projects/options (every project the user may see, for pickers). */
+export interface ProjectOption {
+  id: number;
+  name: string;
+  url: string | null;
+}
+
 export interface ProjectFilterOptions {
   managers: User[];
   developers: User[];
