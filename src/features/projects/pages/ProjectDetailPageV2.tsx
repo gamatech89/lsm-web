@@ -46,6 +46,7 @@ import { api, apiClient } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { ProjectTagsInline } from '../components/ProjectTagsInline';
+import { PluginProblemTag } from '../components/PluginProblemTag';
 import { getHealthStatusConfig, getSecurityStatusConfig } from '@lsm/utils';
 import { useThemeStore } from '@/stores/theme';
 import { useAuthStore, useIsAdmin, useCurrentUser } from '@/stores/auth';
@@ -354,6 +355,7 @@ export function ProjectDetailPageV2() {
             <Tag bordered={false} color={healthConfig.color} style={{ margin: 0 }}>
               {healthConfig.label}
             </Tag>
+            <PluginProblemTag project={project} />
             {project.security_status !== 'secure' && (
               <Tag bordered={false} color={securityConfig.color} style={{ margin: 0 }}>
                 <LockOutlined /> {securityConfig.label}

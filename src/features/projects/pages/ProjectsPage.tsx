@@ -53,6 +53,7 @@ import {
   extractDomain,
 } from '@lsm/utils';
 import { ProjectFormModal } from '../components/ProjectFormModal';
+import { PluginProblemTag } from '../components/PluginProblemTag';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ResponsiveTable } from '@/components/common/ResponsiveTable';
 import type { Project, ProjectFilters } from '@lsm/types';
@@ -504,6 +505,7 @@ export function ProjectsPage() {
       key: 'health',
       width: 130,
       render: (_, record) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         <Select
           size="small"
           value={record.health_status}
@@ -520,6 +522,8 @@ export function ProjectsPage() {
           }))}
           dropdownStyle={{ minWidth: 120 }}
         />
+        <PluginProblemTag project={record} compact />
+        </div>
       ),
     },
     {

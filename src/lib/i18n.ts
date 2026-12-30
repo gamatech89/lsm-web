@@ -247,6 +247,10 @@ const resources = {
 
       // Projects
       projects: {
+        pluginProblem: {
+          label: 'Plugin not answering',
+          tooltip: 'The site is up, but our plugin did not answer: {{reason}}. Updates, login and checks through LSM may not work.',
+        },
         title: 'All Projects',
         newProject: 'New Project',
         editProject: 'Edit Project',
@@ -1836,6 +1840,10 @@ const resources = {
 
       // Projects
       projects: {
+        pluginProblem: {
+          label: 'Plugin antwortet nicht',
+          tooltip: 'Die Seite ist erreichbar, aber unser Plugin hat nicht geantwortet: {{reason}}. Updates, Login und Prüfungen über LSM funktionieren evtl. nicht.',
+        },
         title: 'Alle Projekte',
         newProject: 'Neues Projekt',
         editProject: 'Projekt bearbeiten',
