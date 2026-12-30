@@ -45,11 +45,6 @@ export function ManagerDashboard() {
     refetchInterval: 60_000,
   });
 
-  const { data: projects } = useQuery({
-    queryKey: queryKeys.projects.all(),
-    queryFn: () => api.projects.list().then(r => r.data.data),
-    refetchInterval: 60_000,
-  });
 
   const stats = (dashboardData?.stats || { total: 0, online: 0, at_risk: 0, hacked: 0, updating: 0, down: 0 }) as any;
 
@@ -81,23 +76,9 @@ export function ManagerDashboard() {
         });
      }
 
-     // 2. Overdue Projects
-     if (projects) {
-         projects.forEach((p: any) => {
-             if (p.deadline && new Date(p.deadline) < new Date() && p.status !== 'completed') {
-                 list.push({
-                     id: p.id,
-                     name: p.name,
-                     issue: t('dashboard.deadlinePassed', { date: new Date(p.deadline).toLocaleDateString() }),
-                     type: 'overdue',
-                     tag: 'OVERDUE'
-                 });
-             }
-         });
-     }
-     
+     // U12: the "overdue projects" part read a deadline that projects do not have, so it never showed anything; removed.
      return list;
-  }, [stats, projects, t]);
+  }, [stats, t]);
 
   // Get greeting based on time
   const getGreeting = () => {
@@ -124,7 +105,7 @@ export function ManagerDashboard() {
         <Col {...STAT_COL}>
           <GlassStatCard
             title={t('dashboard.managedProjects')}
-            value={projects?.length || 0}
+            value={stats.managed ?? 0} // U12: the PM's own projects (was: first page of the list, max 15)
             icon={<ProjectOutlined />}
             color="#6366f1"
             trend="neutral"

@@ -583,11 +583,11 @@ export function ProjectsPage() {
     },
   ];
 
-  // Calculate additional stats
-  const downCount = data?.data?.filter((p: Project) => p.health_status === 'down_error').length || 0;
-  const hackedCount = data?.data?.filter((p: Project) => p.security_status === 'hacked').length || 0;
-  const compromisedCount = data?.data?.filter((p: Project) => p.security_status === 'compromised').length || 0;
-  const monitoringCount = data?.data?.filter((p: Project) => p.security_status === 'monitoring').length || 0;
+  // U12: counted over every project the user may see (before: only the current page)
+  const downCount = stats?.down ?? 0;
+  const hackedCount = stats?.hacked ?? 0;
+  const compromisedCount = stats?.at_risk ?? 0;
+  const monitoringCount = stats?.monitoring ?? 0;
 
   const isMobile = useMediaQuery('(max-width: 767px)');
   const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1024px)');

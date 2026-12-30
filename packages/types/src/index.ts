@@ -356,6 +356,10 @@ export interface DashboardStats {
   monitoring: number;
   at_risk: number;
   hacked: number;
+  /** U12 (/projects-stats): projects that are down */
+  down?: number;
+  /** U12 (dashboard): the projects the user manages (PM: own; admin: all) */
+  managed?: number;
 }
 
 export interface DashboardResponse {
