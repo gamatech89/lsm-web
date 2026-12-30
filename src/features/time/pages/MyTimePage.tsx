@@ -113,17 +113,18 @@ export function MyTimePage() {
   const getDateParams = () => {
     switch (view) {
       case 'today':
-        return { date_from: dayjs().format('YYYY-MM-DD'), date_to: dayjs().format('YYYY-MM-DD') };
+        // U9: exact moments of the local day, so the API does not read them as UTC days
+        return { date_from: dayjs().startOf('day').format(), date_to: dayjs().endOf('day').format() };
       case 'week':
         return { week: selectedDate.isoWeek(), year: selectedDate.year() };
       case 'month':
         return { 
-          date_from: selectedDate.startOf('month').format('YYYY-MM-DD'), 
-          date_to: selectedDate.endOf('month').format('YYYY-MM-DD') 
+          date_from: selectedDate.startOf('month').format(),
+          date_to: selectedDate.endOf('month').format()
         };
       case 'all':
         if (dateRange) {
-          return { date_from: dateRange[0].format('YYYY-MM-DD'), date_to: dateRange[1].format('YYYY-MM-DD') };
+          return { date_from: dateRange[0].startOf('day').format(), date_to: dateRange[1].endOf('day').format() };
         }
         return { per_page: 1000 }; // Get all entries
       default:
@@ -212,9 +213,11 @@ export function MyTimePage() {
 
   // Handle form submit
   const handleFormSubmit = (values: { project_id: number; description?: string; date: Dayjs; start_time: Dayjs; end_time: Dayjs }) => {
-    const date = values.date.format('YYYY-MM-DD');
-    const started_at = `${date} ${values.start_time.format('HH:mm:ss')}`;
-    const ended_at = `${date} ${values.end_time.format('HH:mm:ss')}`;
+    // U9: send the time with its timezone (e.g. 2026-12-30T10:00:00+01:00). Without it the
+    // API stored local time as UTC, the app showed it 1-2 h later and every edit shifted it again.
+    const at = (time: Dayjs) => values.date.hour(time.hour()).minute(time.minute()).second(0).millisecond(0).format();
+    const started_at = at(values.start_time);
+    const ended_at = at(values.end_time);
 
     if (editingEntry) {
       updateMutation.mutate({
