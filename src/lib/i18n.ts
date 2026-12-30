@@ -505,6 +505,7 @@ const resources = {
           low: 'Low',
           medium: 'Medium',
           high: 'High',
+          critical: 'Critical', // D4: the stored value
           urgent: 'Urgent',
         },
         status: {
@@ -2098,6 +2099,7 @@ const resources = {
           low: 'Niedrig',
           medium: 'Mittel',
           high: 'Hoch',
+          critical: 'Kritisch',
           urgent: 'Dringend',
         },
         status: {
